@@ -72,6 +72,7 @@ create table orders (
   created_at timestamptz not null default now()
 );
 
+-- cap. 10.4
 create table order_events (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references orders(id) on delete cascade,
@@ -87,6 +88,7 @@ create table order_events (
   created_at timestamptz not null default now()
 );
 
+-- cap. 11.4.1
 create table wallets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references users(id),
@@ -109,6 +111,7 @@ create table wallet_transactions (
   created_at timestamptz default now()
 );
 
+-- cap. 11.4.2
 create table payments (
   id uuid primary key default gen_random_uuid(),
   order_id uuid references orders(id),
@@ -124,6 +127,7 @@ create table payments (
   created_at timestamptz default now()
 );
 
+-- RLS backstop: enabled everywhere; the API uses service_role.
 alter table users enable row level security;
 alter table email_verification_codes enable row level security;
 alter table refresh_tokens enable row level security;
