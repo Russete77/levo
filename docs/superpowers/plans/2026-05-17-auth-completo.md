@@ -919,6 +919,8 @@ export async function apiGet(path, opts = {}) {
 
 Create `apps/web/src/lib/auth-store.js`:
 ```js
+import { apiPost, ApiError } from './api.js';
+
 const AK = 'levo.access';
 const RK = 'levo.refresh';
 
@@ -932,7 +934,33 @@ export function clearTokens() {
   localStorage.removeItem(AK);
   localStorage.removeItem(RK);
 }
+
+export async function withAuthRetry(call) {
+  try {
+    return await call(getAccess());
+  } catch (e) {
+    const isAuth = e instanceof ApiError && (e.status === 401 || e.code === 'AUTH_REQUIRED');
+    if (!isAuth) throw e;
+    const refreshToken = getRefresh();
+    if (!refreshToken) throw e;
+    const tokens = await apiPost('/auth/refresh', { refreshToken });
+    setTokens(tokens);
+    return call(getAccess());
+  }
+}
+
+export async function logout() {
+  const refreshToken = getRefresh();
+  try {
+    if (refreshToken) await apiPost('/auth/logout', { refreshToken });
+  } catch {
+    /* best-effort: always clear local tokens */
+  } finally {
+    clearTokens();
+  }
+}
 ```
+(final-review: spec §6/§8 — added withAuthRetry+logout & tests)
 
 - [ ] **Step 5: Run tests to verify they pass**
 
@@ -1026,7 +1054,9 @@ Same file. Add controlled state for the 6-digit `code` (the screen shows individ
 Run: `npm run build -w apps/web`
 Expected: exit 0 (screens compile; controlled inputs valid JSX).
 Run: `npm test -w apps/web`
-Expected: PASS (api 2 + auth-store 1 — unchanged; no screen tests added: screen behaviour is covered by the deferred live FE↔BE verification).
+Expected: PASS (api 2 + auth-store 5 — unchanged; no screen tests added: screen behaviour is covered by the deferred live FE↔BE verification).
+
+Note (final-review): ScreenLogin primary button label is mode-aware (`mode === 'login'` → "Entrar", else "Criar conta"). ScreenForgotPassword copy updated to say "1 hora" (was "15 minutos") to match the backend's 1-hour reset token TTL.
 
 - [ ] **Step 6: Commit**
 

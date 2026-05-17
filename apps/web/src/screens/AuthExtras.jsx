@@ -79,7 +79,7 @@ function ScreenForgotPassword({ onContinue, onBack }) {
           <Stack direction="row" gap={11} align="flex-start">
             <Icon name="info" size={16} strokeWidth={2} style={{ color: "var(--fg-muted)", flexShrink: 0, marginTop: 1 }} />
             <span style={{ fontSize: 12, color: "var(--fg-muted)", lineHeight: 1.45, fontWeight: 500 }}>
-              O link expira em <strong style={{ color: "var(--fg)", fontWeight: 700 }}>15 minutos</strong>. Não chegou? Confere o spam.
+              O link expira em <strong style={{ color: "var(--fg)", fontWeight: 700 }}>1 hora</strong>. Não chegou? Confere o spam.
             </span>
           </Stack>
         </Card>

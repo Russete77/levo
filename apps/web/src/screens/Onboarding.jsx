@@ -270,7 +270,7 @@ function ScreenLogin({ onContinue, onBack }) {
           onClick={mode === 'login' ? submit : onContinue}
           disabled={mode === 'login' && busy}
         >
-          Criar conta
+          {mode === 'login' ? 'Entrar' : 'Criar conta'}
         </Button>
 
         <p style={{
