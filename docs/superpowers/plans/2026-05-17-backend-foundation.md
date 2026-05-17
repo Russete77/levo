@@ -981,36 +981,35 @@ alter table wallet_transactions enable row level security;
 alter table payments enable row level security;
 ```
 
-- [ ] **Step 2: Ensure a hosted Supabase project exists**
+- [ ] **Step 2: Supabase project is user-designated (out of band)**
 
-Use MCP tool `list_projects`. If a LEVÔ project exists, note its ref. If none:
-use `get_cost` then `confirm_cost` then `create_project` (name `levo-dev`).
-Expected: a project ref id is available.
+The Supabase project is in a separate account designated by the user; no MCP
+provisioning is used. The user creates or selects their project independently
+in the Supabase dashboard.
 
-- [ ] **Step 3: Apply the migration to the hosted project**
+- [ ] **Step 3: User applies the migration via the Supabase SQL Editor**
 
-Use MCP tool `apply_migration` with name `0001_core_schema` and the full SQL
-from Step 1, targeting the project ref from Step 2.
-Expected: migration succeeds with no SQL error.
+Open the Supabase dashboard for the designated project → SQL Editor → New
+query. Paste the full contents of `supabase/migrations/0001_core_schema.sql`
+and click Run. Expected: all statements execute without error; 10 tables
+and 2 enum types are created with RLS enabled on every table.
 
-- [ ] **Step 4: Verify the schema**
+- [ ] **Step 4: Schema verification deferred to Task 14 end-to-end test**
 
-Use MCP tool `list_tables` for the project.
-Expected: all 10 tables present (`users`, `email_verification_codes`,
-`refresh_tokens`, `establishments`, `products`, `orders`, `order_events`,
-`wallets`, `wallet_transactions`, `payments`).
+No MCP `list_tables` call. Correctness of the schema is verified at the end
+of Task 14, when the full test suite (`npm test -w apps/api`) runs the e2e
+auth flow against the real `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`.
 
-- [ ] **Step 5: Record connection values into the local env file**
+- [ ] **Step 5: Populate `apps/api/.env` (gitignored, never committed)**
 
-Use MCP `get_project_url` for `SUPABASE_URL`. Obtain the `service_role` key from
-the project's API settings (Supabase dashboard → Project Settings → API).
-Create `apps/api/.env` (gitignored) from `.env.example` filling `SUPABASE_URL`,
-`SUPABASE_SERVICE_ROLE_KEY`, and generate strong random values for
-`JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`:
-```bash
-node -e "console.log('JWT_ACCESS_SECRET='+require('crypto').randomBytes(32).toString('hex'));console.log('JWT_REFRESH_SECRET='+require('crypto').randomBytes(32).toString('hex'))"
-```
-Expected: `apps/api/.env` exists with all 5 keys filled. (`.env` is already in root `.gitignore`.)
+`apps/api/.env` is created from `.env.example` with the following keys:
+- `PORT=3000`
+- `SUPABASE_URL=` — fill from Supabase dashboard → Project Settings → API → Project URL
+- `SUPABASE_SERVICE_ROLE_KEY=` — fill from Supabase dashboard → Project Settings → API → service_role key
+- `JWT_ACCESS_SECRET=` and `JWT_REFRESH_SECRET=` — two distinct 32-byte hex secrets generated via:
+  `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+`.env` is already matched by the root `.gitignore` and must not be committed.
 
 - [ ] **Step 6: Commit the migration file only**
 
