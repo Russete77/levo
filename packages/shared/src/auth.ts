@@ -15,9 +15,21 @@ export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequest>;
 
 export const LoginRequest = z.object({
   email: z.string().email(),
-  password: z.string().min(1)
+  password: z.string().min(1),
+  captchaToken: z.string().optional()
 });
 export type LoginRequest = z.infer<typeof LoginRequest>;
+
+export const ForgotPasswordRequest = z.object({
+  email: z.string().email()
+});
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequest>;
+
+export const ResetPasswordRequest = z.object({
+  token: z.string().min(1),
+  password: z.string().min(8)
+});
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequest>;
 
 export const RefreshRequest = z.object({ refreshToken: z.string().min(1) });
 export type RefreshRequest = z.infer<typeof RefreshRequest>;
