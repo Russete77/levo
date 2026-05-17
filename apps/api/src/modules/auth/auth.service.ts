@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { authRepo } from './auth.repository.js';
 import type { EmailSender } from '../../lib/email.js';
+import type { CaptchaVerifier } from '../../lib/captcha.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { signAccess, signRefresh, verifyRefresh } from '../../lib/jwt.js';
 import { AppError } from '../../errors/AppError.js';
@@ -9,7 +10,17 @@ import type { TokenPair } from '@levo/shared';
 export interface AuthDeps {
   repo: typeof authRepo;
   email: EmailSender;
+  captcha: CaptchaVerifier;
   secrets: { access: string; refresh: string };
+}
+
+export interface LoginCtx { ip: string | null; userAgent: string; captchaToken?: string; }
+
+const CAPTCHA_AFTER = 3;
+const FAILURE_WINDOW_MS = 15 * 60 * 1000;
+
+function deviceHash(userAgent: string, ip: string | null): string {
+  return crypto.createHash('sha256').update(`${userAgent}|${ip ?? ''}`).digest('hex');
 }
 
 function sha256(s: string): string {
@@ -20,7 +31,7 @@ function sixDigitCode(): string {
 }
 
 export function makeAuthService(deps: AuthDeps) {
-  const { repo, email, secrets } = deps;
+  const { repo, email, captcha, secrets } = deps;
 
   async function issueTokens(userId: string): Promise<TokenPair> {
     const accessToken = signAccess({ sub: userId }, secrets.access);
@@ -57,12 +68,48 @@ export function makeAuthService(deps: AuthDeps) {
       await repo.markEmailVerified(user.id);
     },
 
-    async login(emailAddr: string, password: string): Promise<TokenPair> {
+    async login(emailAddr: string, password: string, ctx: LoginCtx): Promise<TokenPair> {
+      const since = new Date(Date.now() - FAILURE_WINDOW_MS).toISOString();
+      const failures = await repo.countRecentFailures(emailAddr, since);
+      if (failures >= CAPTCHA_AFTER) {
+        const ok = ctx.captchaToken ? await captcha.verify(ctx.captchaToken) : false;
+        if (!ok) throw new AppError('CAPTCHA_REQUIRED', 403, 'Captcha required');
+      }
       const user = await repo.findUserByEmail(emailAddr);
-      if (!user || !(await verifyPassword(password, user.password_hash))) {
+      const ok = !!user && (await verifyPassword(password, user.password_hash));
+      await repo.recordLoginAttempt(emailAddr, ctx.ip, ok);
+      if (!ok || !user) {
         throw new AppError('AUTH_INVALID_CREDENTIALS', 401, 'Invalid credentials');
       }
+      try {
+        const { isNew } = await repo.touchDevice(user.id, deviceHash(ctx.userAgent, ctx.ip));
+        if (isNew) {
+          await email.sendNewDeviceAlert(user.email, `${ctx.userAgent} / ${ctx.ip ?? 'unknown'}`);
+        }
+      } catch {
+        // best-effort: new-device alerting must never break login
+      }
       return issueTokens(user.id);
+    },
+
+    async forgotPassword(emailAddr: string): Promise<void> {
+      const user = await repo.findUserByEmail(emailAddr);
+      if (!user) return; // silent — never reveal existence
+      const raw = crypto.randomBytes(32).toString('hex');
+      const tokenHash = sha256(raw);
+      await repo.createResetToken(user.id, tokenHash, new Date(Date.now() + 60 * 60 * 1000));
+      const base = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+      await email.sendPasswordReset(user.email, `${base}/reset?token=${raw}`);
+    },
+
+    async resetPassword(rawToken: string, newPassword: string): Promise<void> {
+      const row = await repo.findResetToken(sha256(rawToken));
+      if (!row || row.consumed_at || new Date(row.expires_at).getTime() < Date.now()) {
+        throw new AppError('RESET_TOKEN_INVALID', 400, 'Invalid or expired reset token');
+      }
+      await repo.setPassword(row.user_id, await hashPassword(newPassword));
+      await repo.consumeResetToken(row.id);
+      await repo.revokeAllRefreshForUser(row.user_id);
     },
 
     async refresh(refreshToken: string): Promise<TokenPair> {

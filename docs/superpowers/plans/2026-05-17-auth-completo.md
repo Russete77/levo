@@ -646,13 +646,19 @@ Replace the existing `async login(...)` method body with:
       if (!ok || !user) {
         throw new AppError('AUTH_INVALID_CREDENTIALS', 401, 'Invalid credentials');
       }
-      const { isNew } = await repo.touchDevice(user.id, deviceHash(ctx.userAgent, ctx.ip));
-      if (isNew) {
-        await email.sendNewDeviceAlert(user.email, `${ctx.userAgent} / ${ctx.ip ?? 'unknown'}`);
+      try {
+        const { isNew } = await repo.touchDevice(user.id, deviceHash(ctx.userAgent, ctx.ip));
+        if (isNew) {
+          await email.sendNewDeviceAlert(user.email, `${ctx.userAgent} / ${ctx.ip ?? 'unknown'}`);
+        }
+      } catch {
+        // best-effort: new-device alerting must never break login
       }
       return issueTokens(user.id);
     },
 ```
+(review-driven: device/alert wrapped best-effort so touchDevice race can't 500 login)
+
 Add the two new methods inside the returned object (next to `login`):
 ```ts
     async forgotPassword(emailAddr: string): Promise<void> {
