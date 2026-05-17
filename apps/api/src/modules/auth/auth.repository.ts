@@ -78,5 +78,65 @@ export const authRepo = {
 
   async deleteUserByEmail(email: string): Promise<void> {
     await db.from('users').delete().eq('email', email);
+  },
+
+  async createResetToken(userId: string, tokenHash: string, expiresAt: Date): Promise<void> {
+    const { error } = await db.from('password_reset_tokens')
+      .insert({ user_id: userId, token_hash: tokenHash, expires_at: expiresAt.toISOString() });
+    if (error) throw error;
+  },
+
+  async findResetToken(tokenHash: string) {
+    const { data } = await db.from('password_reset_tokens')
+      .select('id,user_id,expires_at,consumed_at')
+      .eq('token_hash', tokenHash).maybeSingle();
+    return data as { id: string; user_id: string; expires_at: string; consumed_at: string | null } | null;
+  },
+
+  async consumeResetToken(id: string): Promise<void> {
+    const { error } = await db.from('password_reset_tokens')
+      .update({ consumed_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+  },
+
+  async setPassword(userId: string, passwordHash: string): Promise<void> {
+    const { error } = await db.from('users')
+      .update({ password_hash: passwordHash }).eq('id', userId);
+    if (error) throw error;
+  },
+
+  async revokeAllRefreshForUser(userId: string): Promise<void> {
+    const { error } = await db.from('refresh_tokens')
+      .update({ revoked_at: new Date().toISOString() })
+      .eq('user_id', userId).is('revoked_at', null);
+    if (error) throw error;
+  },
+
+  async recordLoginAttempt(email: string, ip: string | null, success: boolean): Promise<void> {
+    const { error } = await db.from('login_attempts')
+      .insert({ email, ip, success });
+    if (error) throw error;
+  },
+
+  async countRecentFailures(email: string, sinceISO: string): Promise<number> {
+    const { count } = await db.from('login_attempts')
+      .select('id', { count: 'exact', head: true })
+      .eq('email', email).eq('success', false).gte('created_at', sinceISO);
+    return count ?? 0;
+  },
+
+  async touchDevice(userId: string, deviceHash: string): Promise<{ isNew: boolean }> {
+    const { data } = await db.from('login_devices')
+      .select('id').eq('user_id', userId).eq('device_hash', deviceHash).maybeSingle();
+    if (data) {
+      await db.from('login_devices')
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq('user_id', userId).eq('device_hash', deviceHash);
+      return { isNew: false };
+    }
+    const { error } = await db.from('login_devices')
+      .insert({ user_id: userId, device_hash: deviceHash });
+    if (error) throw error;
+    return { isNew: true };
   }
 };
