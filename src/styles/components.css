@@ -1,0 +1,600 @@
+/* ============================================================
+   LEVÔ · Component classes (CSS Globals stack)
+   One class per component prefixed with .lvo-
+   ============================================================ */
+
+/* ============================================================
+   LAYOUT — Showcase stage that holds the iPhone frame
+   ============================================================ */
+
+.lvo-stage {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  background:
+    radial-gradient(1200px 600px at 80% 10%, oklch(94% 0.04 55 / 0.4), transparent 60%),
+    radial-gradient(900px 500px at 10% 90%, oklch(94% 0.025 195 / 0.4), transparent 60%),
+    var(--bg);
+}
+
+.lvo-stage__rail {
+  padding: 32px 24px;
+  border-right: 1px solid var(--border);
+  background: oklch(99% 0.004 75 / 0.6);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.lvo-stage__rail--right {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+.lvo-stage__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 32px 32px;
+  gap: 24px;
+  min-height: 100vh;
+}
+
+.lvo-brandmark {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lvo-brandmark__wordmark {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--fg);
+}
+.lvo-brandmark__wordmark em {
+  font-style: normal;
+  color: var(--primary);
+}
+.lvo-brandmark__tagline {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.lvo-rail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.lvo-rail-section__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  padding: 0 12px;
+  margin-bottom: 4px;
+}
+
+.lvo-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  letter-spacing: var(--tracking-snug);
+}
+.lvo-step:hover { background: var(--surface-2); color: var(--fg); }
+.lvo-step--active {
+  background: var(--fg);
+  color: var(--fg-on-primary);
+}
+.lvo-step--active:hover { background: var(--fg); color: var(--fg-on-primary); }
+.lvo-step__num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  width: 22px;
+  text-align: left;
+  opacity: 0.55;
+  letter-spacing: 0.04em;
+}
+.lvo-step--active .lvo-step__num { opacity: 0.7; }
+.lvo-step__label { flex: 1; }
+.lvo-step__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.lvo-step--visited .lvo-step__dot { background: var(--success); }
+.lvo-step--active .lvo-step__dot { background: var(--primary); }
+
+/* Right rail — design system inspector */
+
+.lvo-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.lvo-inspector h4 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.lvo-inspector__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lvo-token {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  padding: 6px 0;
+}
+.lvo-token__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.lvo-token__name { color: var(--fg); font-weight: 500; }
+.lvo-token__val { margin-left: auto; color: var(--fg-subtle); font-size: 10px; }
+
+.lvo-inspector__type-sample {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  padding: 4px 0;
+}
+.lvo-inspector__type-sample--body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+
+.lvo-inspector__component-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lvo-inspector__chip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+}
+.lvo-inspector__chip--active {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+  border-color: transparent;
+}
+
+.lvo-screen-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.lvo-screen-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+}
+.lvo-screen-title__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 600;
+}
+.lvo-screen-title__h {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--fg);
+  line-height: 1.15;
+}
+.lvo-screen-title__sub {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 380px;
+}
+
+.lvo-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}
+.lvo-nav-controls__counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  letter-spacing: 0.04em;
+  padding: 0 8px;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* ============================================================
+   PHONE FRAME — iPhone-ish with refined bezel
+   ============================================================ */
+
+.lvo-phone {
+  width: var(--phone-w);
+  height: var(--phone-h);
+  background: var(--surface);
+  border-radius: var(--phone-radius);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 var(--phone-bezel) #1a1611,
+    0 0 0 calc(var(--phone-bezel) + 1px) #2a241d,
+    0 50px 80px -20px oklch(20% 0.02 60 / 0.25),
+    0 30px 50px -25px oklch(20% 0.02 60 / 0.2);
+  flex-shrink: 0;
+}
+
+.lvo-phone__island {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 118px;
+  height: 34px;
+  background: #0a0807;
+  border-radius: 99px;
+  z-index: 50;
+}
+
+.lvo-phone__statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  min-height: 50px;
+  position: relative;
+  z-index: 10;
+  letter-spacing: -0.01em;
+}
+.lvo-phone__statusbar--light { color: var(--fg-on-primary); }
+.lvo-phone__statusbar--dark { color: var(--fg); }
+.lvo-phone__statusbar-icons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lvo-phone__viewport {
+  width: 100%;
+  height: calc(var(--phone-h) - 0px);
+  overflow: hidden;
+  position: relative;
+}
+
+.lvo-phone__scroll {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.lvo-phone__scroll::-webkit-scrollbar { display: none; }
+
+.lvo-phone__home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--fg);
+  opacity: 0.5;
+  z-index: 50;
+}
+.lvo-phone__home-indicator--light { background: white; opacity: 0.85; }
+
+/* ============================================================
+   BUTTON
+   ============================================================ */
+
+.lvo-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease-out),
+              background var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lvo-button:active { transform: scale(0.98); }
+
+.lvo-button--primary {
+  background: var(--primary);
+  color: var(--fg-on-primary);
+  box-shadow: 0 1px 2px oklch(40% 0.14 38 / 0.3),
+              inset 0 1px 0 oklch(100% 0 0 / 0.18);
+}
+.lvo-button--primary:hover { background: var(--primary-hover); }
+
+.lvo-button--secondary {
+  background: var(--fg);
+  color: var(--fg-on-primary);
+}
+.lvo-button--secondary:hover { background: oklch(28% 0.014 55); }
+
+.lvo-button--ghost {
+  background: transparent;
+  color: var(--fg);
+}
+.lvo-button--ghost:hover { background: var(--surface-2); }
+
+.lvo-button--outline {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+.lvo-button--outline:hover { background: var(--surface-2); border-color: var(--border-strong); }
+
+.lvo-button--block { width: 100%; }
+.lvo-button--lg { padding: 17px 24px; font-size: 16px; border-radius: var(--radius-lg); }
+.lvo-button--sm { padding: 9px 14px; font-size: 13px; border-radius: var(--radius-sm); }
+
+.lvo-button--icon {
+  padding: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+}
+.lvo-button__icon { width: 18px; height: 18px; }
+
+/* ============================================================
+   ICON BUTTON (circular)
+   ============================================================ */
+
+.lvo-iconbtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--ease-out);
+  position: relative;
+  flex-shrink: 0;
+}
+.lvo-iconbtn:hover { background: var(--surface-2); }
+.lvo-iconbtn--solid { background: var(--fg); color: var(--fg-on-primary); border-color: transparent; }
+.lvo-iconbtn--glass {
+  background: oklch(100% 0 0 / 0.9);
+  backdrop-filter: blur(12px);
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.lvo-iconbtn__dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+}
+
+/* ============================================================
+   BADGE / PILL / TAG
+   ============================================================ */
+
+.lvo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.lvo-badge--neutral { background: var(--surface-2); color: var(--fg-muted); }
+.lvo-badge--primary { background: var(--primary-soft); color: var(--primary-soft-fg); }
+.lvo-badge--success { background: var(--success-soft); color: var(--success-soft-fg); }
+.lvo-badge--warning { background: var(--warning-soft); color: var(--warning-soft-fg); }
+.lvo-badge--accent  { background: var(--accent-soft); color: var(--accent-soft-fg); }
+.lvo-badge--danger  { background: var(--danger-soft); color: var(--danger-soft-fg); }
+.lvo-badge--solid   { background: var(--fg); color: var(--fg-on-primary); }
+.lvo-badge--brand   { background: var(--primary); color: var(--fg-on-primary); }
+
+/* ============================================================
+   CARD
+   ============================================================ */
+
+.lvo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.lvo-card--interactive { cursor: pointer; }
+.lvo-card--interactive:hover {
+  border-color: var(--border-strong);
+}
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+
+.lvo-input-group { display: flex; flex-direction: column; gap: 7px; }
+
+.lvo-input-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.lvo-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--fg);
+  transition: all var(--dur-fast) var(--ease-out);
+  letter-spacing: -0.005em;
+}
+.lvo-input::placeholder { color: var(--fg-subtle); font-weight: 400; }
+.lvo-input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.lvo-input--lg { padding: 16px 18px; font-size: 16px; border-radius: var(--radius-lg); }
+
+.lvo-textarea {
+  min-height: 96px;
+  resize: none;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   AVATAR
+   ============================================================ */
+
+.lvo-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--fg-muted);
+  font-size: 14px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   SCREEN-LEVEL HELPERS
+   ============================================================ */
+
+.lvo-screen-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px 12px;
+  background: var(--surface);
+}
+.lvo-screen-header__title {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.lvo-screen-header__sub {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+
+.lvo-divider { height: 1px; background: var(--border); border: 0; margin: 0; }
+.lvo-divider--soft { background: oklch(91% 0.012 65 / 0.6); }
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+
+@keyframes lvo-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lvo-fade-in { animation: lvo-fade-in 320ms var(--ease-out) both; }
+
+@keyframes lvo-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.85; }
+}

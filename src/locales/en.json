@@ -1,0 +1,20 @@
+{
+  "splash": {
+    "title": "Since you're going anyway…",
+    "subtitle": "bring me some?",
+    "cta_start": "Get started",
+    "cta_login": "I have an account"
+  },
+  "common": {
+    "back": "Back",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "save": "Save",
+    "confirm": "Confirm"
+  },
+  "nav": {
+    "home": "Home",
+    "orders": "Orders",
+    "profile": "Profile"
+  }
+}

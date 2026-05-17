@@ -1,0 +1,221 @@
+/* ============================================================
+   LEVÔ · Design Tokens & Globals
+   React + Vite + CSS Globals stack
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap");
+
+:root {
+  /* ---------- COLOR · Base ---------- */
+  /* Warm paper canvas — moves us out of the cold #F4F6F9 territory */
+  --bg:               oklch(98.2% 0.006 75);
+  --surface:          oklch(99.5% 0.003 75);
+  --surface-2:        oklch(96.5% 0.009 70);
+  --surface-3:        oklch(94% 0.012 70);
+
+  --border:           oklch(91% 0.012 65);
+  --border-strong:    oklch(82% 0.018 65);
+
+  --fg:               oklch(22% 0.014 55);   /* warm near-black, never pure */
+  --fg-muted:         oklch(48% 0.014 55);
+  --fg-subtle:        oklch(62% 0.012 55);
+  --fg-on-primary:    oklch(98.5% 0.005 75);
+
+  /* ---------- COLOR · Brand ---------- */
+  /* Terracota: refined, warm, Brazilian-contemporary — replaces iFood coral */
+  --primary:          oklch(60% 0.165 38);
+  --primary-hover:    oklch(54% 0.175 36);
+  --primary-pressed:  oklch(48% 0.17 34);
+  --primary-soft:     oklch(94% 0.04 55);
+  --primary-soft-fg:  oklch(38% 0.13 38);
+
+  /* Ocean: trust / verified / secondary actions */
+  --accent:           oklch(46% 0.085 195);
+  --accent-soft:      oklch(94% 0.025 195);
+  --accent-soft-fg:   oklch(34% 0.08 195);
+
+  /* ---------- COLOR · Semantic ---------- */
+  --success:          oklch(54% 0.135 155);
+  --success-soft:     oklch(94% 0.045 155);
+  --success-soft-fg:  oklch(34% 0.11 155);
+
+  --warning:          oklch(66% 0.15 75);
+  --warning-soft:     oklch(94% 0.055 80);
+  --warning-soft-fg:  oklch(42% 0.13 70);
+
+  --danger:           oklch(54% 0.19 28);
+  --danger-soft:      oklch(94% 0.05 30);
+  --danger-soft-fg:   oklch(40% 0.16 28);
+
+  /* ---------- TYPE ---------- */
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body:    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "Geist Mono", ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+
+  --text-2xs:  10px;
+  --text-xs:   11px;
+  --text-sm:   13px;
+  --text-base: 15px;
+  --text-md:   16px;
+  --text-lg:   18px;
+  --text-xl:   21px;
+  --text-2xl:  26px;
+  --text-3xl:  32px;
+  --text-4xl:  40px;
+  --text-5xl:  52px;
+
+  --leading-tight:  1.1;
+  --leading-snug:   1.25;
+  --leading-normal: 1.45;
+  --leading-relaxed: 1.6;
+
+  --tracking-tight:  -0.02em;
+  --tracking-snug:   -0.012em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.04em;
+  --tracking-widest: 0.12em;
+
+  /* ---------- SPACE ---------- */
+  --space-0_5: 2px;
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-7:   28px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-16:  64px;
+  --space-20:  80px;
+
+  /* ---------- RADIUS ---------- */
+  --radius-xs:   6px;
+  --radius-sm:   10px;
+  --radius-md:   14px;
+  --radius-lg:   18px;
+  --radius-xl:   22px;
+  --radius-2xl:  28px;
+  --radius-3xl:  36px;
+  --radius-full: 9999px;
+
+  /* ---------- ELEVATION ---------- */
+  /* Warm shadows tinted to brand neutrals, never cool blue */
+  --shadow-xs:  0 1px 2px oklch(20% 0.02 60 / 0.04);
+  --shadow-sm:  0 2px 6px oklch(20% 0.02 60 / 0.05),
+                0 1px 2px oklch(20% 0.02 60 / 0.04);
+  --shadow-md:  0 8px 20px oklch(20% 0.02 60 / 0.06),
+                0 2px 4px oklch(20% 0.02 60 / 0.04);
+  --shadow-lg:  0 16px 40px oklch(20% 0.02 60 / 0.08),
+                0 4px 12px oklch(20% 0.02 60 / 0.05);
+  --shadow-brand: 0 12px 28px oklch(60% 0.165 38 / 0.28);
+
+  /* ---------- MOTION ---------- */
+  --ease-out:  cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.5, 1.4, 0.6, 1);
+  --dur-fast:   140ms;
+  --dur-base:   220ms;
+  --dur-slow:   360ms;
+
+  /* ---------- DEVICE ---------- */
+  --phone-w:    400px;
+  --phone-h:    820px;
+  --phone-radius: 52px;
+  --phone-bezel: 12px;
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
+}
+
+body {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  outline: none;
+}
+
+input:focus, textarea:focus, select:focus { outline: none; }
+
+a { color: inherit; text-decoration: none; }
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--primary-soft-fg);
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+.u-display { font-family: var(--font-display); letter-spacing: var(--tracking-tight); }
+.u-mono    { font-family: var(--font-mono); }
+
+.u-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+
+.u-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.u-hide-scroll::-webkit-scrollbar { display: none; }
+.u-hide-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* ============================================================
+   ICONS — using lucide via web font feel through inline SVG
+   We render Lucide icons as React components, but reserve a class
+   for sizing parity across the design.
+   ============================================================ */
+
+.lvo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}

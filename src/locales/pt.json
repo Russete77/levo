@@ -1,0 +1,20 @@
+{
+  "splash": {
+    "title": "Já que tu tá indo…",
+    "subtitle": "traz pra mim?",
+    "cta_start": "Começar",
+    "cta_login": "Já tenho conta"
+  },
+  "common": {
+    "back": "Voltar",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "confirm": "Confirmar"
+  },
+  "nav": {
+    "home": "Início",
+    "orders": "Pedidos",
+    "profile": "Perfil"
+  }
+}

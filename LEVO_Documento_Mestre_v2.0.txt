@@ -1,0 +1,3019 @@
+![](media/bea3de5fbf2a76ebd88715e3bbb1337a673b77bb.png){width="3.9583333333333335in" height="2.6041666666666665in"}
+
+*Documento Mestre v2.1*
+
+Plataforma de entregas peer-to-peer para Ilha Grande
+
+**PRD + Operações + Modelo de Negócio + Roadmap + Catálogo de Telas**
+
+Vila do Abraão · Ilha Grande · Angra dos Reis · RJ
+
+Maio de 2026
+
+*Já que tu tá indo\...*
+
+![](media/03925e482192bff3076e762f8d15b59ad4ebbbb2.png){width="4.375in" height="3.75in"}
+
+**Capitão Levô**
+
+*Mascote oficial · entrega com cara de quem é da ilha*
+
+Sumário
+
+**PARTE I**
+
+**Visão e Estratégia**
+
+*Quem somos, onde estamos, o que queremos construir*
+
+1\. Visão Geral e Tese do Produto
+
+*\"Já que tu tá indo\...\"*
+
+1.1 O que é o LEVÔ
+
+LEVÔ é uma plataforma de entregas peer-to-peer projetada exclusivamente para o contexto da Vila do Abraão, na Ilha Grande (Angra dos Reis, RJ). O nome é deliberado: vem do português falado, da expressão cotidiana que define a essência do produto. Não é delivery como serviço impessoal. É levô como gesto de comunidade --- alguém vai pra algum lugar e leva o que você precisa no caminho.
+
+Em uma localidade onde não circulam carros nem motos, onde a logística depende de pedestres, bicicletas e barcos, e onde a economia oscila violentamente entre alta e baixa temporada, o LEVÔ resolve a fricção logística diária que hoje é tratada informalmente por grupos de WhatsApp, indicações boca a boca e improviso. A diferença é que o LEVÔ formaliza isso sem destruir o que faz funcionar --- preserva a confiança comunitária, a flexibilidade dos entregadores e a informalidade dos estabelecimentos, mas adiciona estrutura, segurança financeira e escala.
+
+1.2 A tese central
+
+O LEVÔ parte de quatro premissas que diferenciam radicalmente este produto de qualquer marketplace tradicional de delivery:
+
+-   **Mercado fechado é vantagem, não limitação.** Ilha Grande é um mercado pequeno, geograficamente isolado, onde grandes plataformas não conseguem operar pela inviabilidade estrutural do seu modelo. Isso cria um fosso natural não pelo capital investido, mas pela impossibilidade do concorrente padrão.
+
+-   **Capital social local é o ativo principal.** Em comunidade onde todos se conhecem, a reputação substitui parte das estruturas formais. O produto explora isso onde existe e mantém estruturas formais onde a confiança falha.
+
+-   **Híbrido é mais poderoso que puro.** Em vez de escolher entre o modelo iFood ou o modelo TaskRabbit, o LEVÔ faz os dois em paralelo, com decisão invisível para o usuário final.
+
+-   **Monetização pulverizada vence comissão única.** Em vez de cobrar 22-27% de comissão como o iFood, o LEVÔ ganha em pequenos pontos distribuídos por toda transação. Take rate efetivo similar, dor percebida muito menor.
+
+1.3 O que o LEVÔ não é
+
+Definir o que o produto não é tem o mesmo peso que definir o que ele é.
+
+-   Não é uma versão do iFood adaptada para ilha. A diferença é estrutural, não de tamanho.
+
+-   Não é um app de aluguel de carga ou frete tipo Lalamove. O entregador também compra.
+
+-   Não é um app de favores informais. Tem estrutura financeira robusta, máquina de estados, antifraude, compliance.
+
+-   Não pretende escalar para grandes cidades. É produto vertical de comunidade isolada.
+
+-   Não cobra mensalidade do cliente, do entregador ou da pousada. Apenas porcentagem sobre o transacionado.
+
+1.4 Decisões estruturantes consolidadas
+
+  ---------------------------- ----------------------------------- -----------------------------------------------
+  **Decisão**                  **Escolha LEVÔ**                    **Implicação principal**
+
+  Escopo geográfico inicial    Vila do Abraão                      Validação enxuta antes de expansão
+
+  Tipo de cliente              Turistas + moradores + pousadas     Onboarding contextual com 3 modos
+
+  Modelo de produto            Híbrido (verificados + freeform)    Cobre 100% da demanda com 50% da complexidade
+
+  Plataforma de entrega        PWA (Next.js 15)                    Time-to-market 60 dias
+
+  Pagamento                    PIX + buffer 20% + ajuste wallet    Sem cartão obrigatório, ajuste justo
+
+  Comprovação freeform         Foto da nota fiscal obrigatória     Auditoria e antifraude
+
+  B2B pousadas                 Sem mensalidade, fee R\$ 2/pedido   Receita previsível, blindagem competitiva
+
+  Modelo fiscal                Serviço de compra delegada          Limpo, defensável, NFS-e mensal
+
+  Política recusa pós-aceite   Híbrida (livre antes do PIX)        Aprendizado sem punição na negociação
+
+  Sociedade                    3 sócios igualitários               1 mora na ilha (operação local resolvida)
+
+  Take rate efetivo            16-18%                              Pulverizado em 7-8 fontes invisíveis
+  ---------------------------- ----------------------------------- -----------------------------------------------
+
+1.5 Métricas norte
+
+Métricas centrais que orientam todas as decisões de produto.
+
+  ---------------------------------- ------------------------ -----------------------
+  **Métrica**                        **Meta MVP (90 dias)**   **Meta ano 1**
+
+  GMV mensal consolidado             R\$ 50.000               R\$ 250.000
+
+  Pedidos por dia (média)            30-50                    150-250
+
+  Take rate efetivo                  12-14%                   16-18%
+
+  Estabelecimentos verificados       15                       60
+
+  Estabelecimentos freeform ativos   30                       120
+
+  Pousadas B2B parceiras             8                        35
+
+  Entregadores ativos                12                       40
+
+  CAC blended                        menor que R\$ 8          menor que R\$ 5
+
+  NPS                                maior que 50             maior que 65
+
+  Tempo médio de entrega             menor que 35 min         menor que 28 min
+  ---------------------------------- ------------------------ -----------------------
+
+2\. Contexto: Vila do Abraão e Ilha Grande
+
+2.1 Geografia operacional
+
+A Vila do Abraão é o principal núcleo populacional da Ilha Grande, localizada no município de Angra dos Reis, no litoral sul do Rio de Janeiro. Concentra mais de 80% da economia turística da ilha e funciona como hub logístico para as demais vilas.
+
+Características operacionais únicas que moldam o produto:
+
+-   **Ausência de circulação motorizada:** Não há circulação permitida de carros ou motos. Toda logística depende de pedestres, bicicletas, carrinhos manuais e barcos pequenos.
+
+-   **Densidade alta em pouco espaço:** Cerca de 3.000 moradores fixos em poucos quarteirões. Em alta temporada, esse número triplica.
+
+-   **Topografia mista:** Centro plano. Bairros como Holandês exigem subidas. Praias secundárias são acessadas por trilhas de 20-40 minutos.
+
+-   **Conectividade limitada:** 4G falha em diversos pontos. Wi-Fi em estabelecimentos é o que tem. Design precisa tolerar desconexões parciais.
+
+-   **Endereços não formalizados:** Maioria dos lugares sem número, CEP confiável ou endereço mapeado. Referências por nome (pousada X, casa da Y).
+
+2.2 Economia local e sazonalidade
+
+A economia de Ilha Grande é estruturalmente turística, com sazonalidade extrema.
+
+  ----------------------- ------------------------ -------------------------------------
+  **Período**             **Volume vs baseline**   **Atividade econômica**
+
+  Janeiro / Fevereiro     5x                       Pico absoluto, réveillon e carnaval
+
+  Março a Junho           1x                       Baixa temporada profunda
+
+  Julho                   3x                       Férias escolares de inverno
+
+  Agosto a Outubro        1.2x                     Baixa com finais de semana melhores
+
+  Novembro e Dezembro     2-3x                     Pré-réveillon, fim de ano
+  ----------------------- ------------------------ -------------------------------------
+
+O LEVÔ precisa ser viável em baixa temporada sem queimar caixa, e capaz de absorver volume 5x em alta sem colapsar. Isso significa custos variáveis dominantes, surge dinâmico, e diversificação entre B2C e B2B pousadas.
+
+2.3 Mercado endereçável
+
+  ---------------------------- ------------------------ -------------------------- --------------------------
+  **Segmento**                 **Estimativa**           **Frequência média**       **GMV mensal potencial**
+
+  Moradores fixos do Abraão    \~3.000                  2-4 pedidos/mês            R\$ 60k a R\$ 150k
+
+  Turistas em alta temporada   Até 5.000 simultâneos    1-3 pedidos/estadia        R\$ 200k+ no pico
+
+  Pousadas e hostels           60-80 estabelecimentos   30-100 pedidos/mês         R\$ 90k a R\$ 300k
+
+  Mercado total anual          Combinado                Diluído por sazonalidade   R\$ 1.8M a R\$ 4M / ano
+  ---------------------------- ------------------------ -------------------------- --------------------------
+
+2.4 Concorrência e alternativas atuais
+
+O LEVÔ não compete contra o vazio. Compete contra alternativas informais enraizadas.
+
+-   **Grupos de WhatsApp:** Custo zero aparente, mas fricção alta, sem rastreio, sem garantia.
+
+-   **Indicações boca a boca:** Funcionam por confiança, excluem quem não pertence à rede local.
+
+-   **Entregadores ad-hoc dos estabelecimentos:** Limitado pela escala, ineficiente em picos.
+
+-   **iFood e similares:** Não operam pela inviabilidade do modelo motoboy. Trava estrutural.
+
+3\. Personas e Comportamento
+
+O LEVÔ atende cinco tipos distintos de usuários. Cada um tem motivações, comportamentos e barreiras próprias.
+
+3.1 Persona --- Turista de pousada
+
+Mariana, 32 anos, advogada de São Paulo, hospedada em pousada do Abraão por 4 dias. Não conhece a ilha. Não sabe onde comprar protetor solar à noite. Quer praticidade e descoberta. Alto poder aquisitivo relativo, baixa sensibilidade a preço durante a viagem. Tende a pagar mais por conveniência.
+
+Motivações: experiência sem fricção, descoberta da ilha, conforto na pousada.
+
+Barreiras: não conhece estabelecimentos, não tem PIX de alguém local, não sabe se vai chegar.
+
+Como o LEVÔ atende: onboarding rápido detecta intenção \"estou de passagem\", oferece estabelecimentos verificados curados, freeform para itens não listados, pagamento direto via PIX próprio.
+
+3.2 Persona --- Morador fixo
+
+João, 41 anos, barqueiro, pai de família. Mora no Abraão há 15 anos. Conhece todo mundo. Ticket médio menor mas frequência alta. Sensível a preço e desconfiado de cobranças adicionais. Pode também ser entregador no app em horários ociosos, especialmente em baixa temporada.
+
+Motivações: praticidade no dia a dia, evitar deslocamentos desnecessários.
+
+Barreiras: já tem rede informal funcionando, ceticismo com taxas.
+
+Como o LEVÔ atende: home prioriza mercados e farmácias, endereço salvo, tarifa transparente sem surpresas, freeform para comprar do conhecido.
+
+3.3 Persona --- Pousada/hostel B2B
+
+Carla, 38 anos, gerente de pousada de 12 quartos. Recebe constantemente pedidos de hóspedes para comprar coisas, almoçar no quarto, alugar prancha. Hoje faz manualmente via WhatsApp. Quer canal único, organizado, com cobrança transparente que possa repassar ao hóspede.
+
+Motivações: liberar funcionário, criar margem nova, eliminar reviews negativos sobre concierge.
+
+Barreiras: medo de aumentar custo do hóspede, dúvida sobre confiabilidade.
+
+Como o LEVÔ atende: cadastro grátis, QR code no quarto, faturamento mensal consolidado, markup próprio livre com transparência.
+
+3.4 Persona --- Entregador autônomo
+
+Pedro, 27 anos, garçom em alta temporada e desempregado em baixa. Mora no Abraão. Quer renda complementar nos horários livres. Celular Android intermediário, plano de internet limitado. Não quer compromisso fixo de horários.
+
+Motivações: renda extra flexível, autonomia, aproveitar deslocamentos já existentes.
+
+Barreiras: medo de adiantar dinheiro próprio, falta de conhecimento de catálogo.
+
+Como o LEVÔ atende: toggle online/offline simples, modo rota com destino, recebe dinheiro do cliente antes de comprar, foto da nota como proteção.
+
+3.5 Persona --- Estabelecimento local
+
+Dona Lúcia, 55 anos, dona de mercadinho na rua principal. Não tem tablet, não tem máquina de cartão moderna. Aceita PIX. Não tem tempo para gerenciar sistema complexo.
+
+Motivações: vender mais sem trabalhar mais, aceitar pagamentos com segurança.
+
+Barreiras: aversão a tecnologia, desconfiança de comissão, falta de tempo.
+
+Como o LEVÔ atende: cadastro com CNPJ + PIX + 3 fotos, notificação via WhatsApp, comissão escalonada (começa em 9%, cai para 7%), zero mensalidade. Ou nem precisa cadastrar --- opera via freeform sem saber que o app existe.
+
+4\. Identidade Visual e Posicionamento de Marca
+
+A identidade do LEVÔ é parte estratégica do produto, não decoração. Em comunidade pequena onde a marca compete com WhatsApp informal, a identidade visual carrega o argumento emocional do produto: confiabilidade, brasilidade, conexão com o mar e com a ilha.
+
+4.1 O logo
+
+![](media/bea3de5fbf2a76ebd88715e3bbb1337a673b77bb.png){width="3.9583333333333335in" height="2.5in"}
+
+O logo do LEVÔ combina três elementos em uma única forma:
+
+-   **Pin de localização:** A letra L estilizada forma um pin de mapa, conectando o nome à função do produto.
+
+-   **Onda do mar:** Linhas internas e externas ao pin remetem a ondas, evocando Ilha Grande e a essência marítima do contexto.
+
+-   **Tipografia com acento circunflexo:** O acento no ô não é apenas ortografia. É elemento gráfico que reforça a brasilidade e a oralidade do nome, e diferencia visualmente o LEVÔ de qualquer marca internacional.
+
+4.2 Paleta de cores
+
+A paleta principal explora gradações de azul, do royal profundo ao ciano luminoso, evocando água tropical de praia preservada. Reforça simbolicamente o ambiente onde o produto opera.
+
+  ----------------------- ----------------------- ---------------------------------------------------
+  **Cor**                 **Hex**                 **Uso primário**
+
+  Azul Marinho (Navy)     #1A3A5C                 Tipografia principal, headers, elementos sérios
+
+  Royal                   #1E5FAE                 Elementos secundários, ícones, separadores
+
+  Ciano LEVÔ              #3DB5E6                 Destaques, CTAs, badges ativas
+
+  Branco                  #FFFFFF                 Backgrounds, áreas limpas
+
+  Dourado (acento)        #C8A75D                 Bordas premium, separadores especiais, status VIP
+
+  Cinza neutro            #777777                 Texto secundário, hints
+  ----------------------- ----------------------- ---------------------------------------------------
+
+A cor dourada aparece com parcimônia, apenas em elementos que merecem destaque especial: separação entre seções importantes do app, badge de estabelecimentos verificados, status de entregador Confiança. Funciona como acento, não como cor primária.
+
+4.3 O Capitão Levô --- mascote oficial
+
+![](media/03925e482192bff3076e762f8d15b59ad4ebbbb2.png){width="4.375in" height="3.75in"}
+
+O Capitão Levô é o mascote oficial do produto e elemento central da estratégia de comunicação. É um peixe-marinheiro com bolsa de entregas e o pin LEVÔ estampado. Características intencionais:
+
+-   **Peixe nativo do Atlântico Sul:** Não é mascote genérico. Remete diretamente ao ecossistema da Ilha Grande, gera identificação imediata com moradores.
+
+-   **Uniforme de capitão de barco:** Reforça a credibilidade náutica do entregador. Capitão é quem comanda a entrega, é responsável.
+
+-   **Bolsa crossbody com logo:** Funcional e identificável. Sugere praticidade e movimento.
+
+-   **Listras azul-marinho e branco:** Visual náutico, regata, marinheiro. Cores que dialogam com a cultura local de Ilha Grande.
+
+-   **Expressão amigável:** Olhar grande, sorriso aberto. Comunica simpatia, confiança. Combate o estereótipo frio do motoboy.
+
+4.4 Aplicações da marca
+
+O Capitão Levô e o sistema visual aparecem em pontos estratégicos:
+
+-   Splash screen do app
+
+-   Empty states (carrinho vazio, sem pedidos)
+
+-   Adesivos para colocação em pousadas parceiras
+
+-   Camisetas e bonés dos entregadores
+
+-   QR codes ilustrados (Capitão segurando o QR)
+
+-   Stickers no Instagram e WhatsApp para uso em marketing local
+
+-   Material gráfico de pré-lançamento
+
+-   Confirmações de entrega bem-sucedida
+
+**Decisão estratégica**
+
+O personagem é tão importante quanto o logo. Em marketing local de comunidade pequena, mascote vira reconhecimento muito mais rápido do que tipografia. iFood demorou anos para chegar no nível de reconhecimento que o Capitão Levô pode ter em meses na Ilha Grande, se bem explorado.
+
+4.5 Tom de voz
+
+A comunicação do LEVÔ é deliberadamente coloquial, brasileira, próxima. Foge da formalidade corporativa dos apps de delivery tradicionais.
+
+  ----------------------- ---------------------------------- ----------------------------------------------------
+  **Situação**            **Tom genérico (evitar)**          **Tom LEVÔ**
+
+  Confirmação de pedido   Seu pedido foi confirmado.         Foi! Vamos buscar seu pedido.
+
+  Entregador a caminho    O entregador está a caminho.       O Capitão tá indo lá agora.
+
+  Pedido entregue         Pedido entregue com sucesso.       Chegou! Bom proveito.
+
+  Erro                    Erro ao processar pagamento.       Deu ruim com o pagamento. Tenta de novo?
+
+  Sem entregador          Não há entregadores disponíveis.   Tá apertado agora. Esperar mais 5 min ou cancelar?
+
+  Avaliação               Por favor, avalie o pedido.        E aí, foi bom? Conta pra gente.
+  ----------------------- ---------------------------------- ----------------------------------------------------
+
+Princípios do tom:
+
+-   **Coloquial mas não infantil.** Não use diminutivo demais (\"pedidinho\", \"levozinho\"). Use português falado de adulto brasileiro.
+
+-   **Direto, sem rodeios.** Frases curtas. Não floreie. Em chat com entregador, todo segundo conta.
+
+-   **Caloroso, não corporativo.** Trate o cliente como vizinho, não como conta. Boa tarde, valeu, beleza.
+
+-   **Honesto nos problemas.** Quando deu ruim, fala que deu ruim. Cliente respeita honestidade.
+
+5\. Modelo de Negócio Híbrido
+
+O LEVÔ opera dois fluxos paralelos que coexistem no mesmo app, com decisão invisível para o usuário. Este capítulo descreve a estrutura geral do modelo. Os capítulos 6 e 7 detalham cada fluxo separadamente.
+
+5.1 Visão geral dos dois fluxos
+
+  ------------------------------------- ---------------------------------- ---------------------------------------------------
+  **Característica**                    **Fluxo Verificado**               **Fluxo Freeform**
+
+  Cadastro do estabelecimento           Formal, com CNPJ e PIX             Não existe formalmente no app
+
+  Catálogo                              Cadastrado com preços fixos        Cliente descreve em texto livre
+
+  Quem prepara o pedido                 Estabelecimento                    Estabelecimento, sem saber do app
+
+  Quem compra/paga no estabelecimento   Não compra, prepara para entrega   Entregador compra como cliente comum
+
+  Pagamento ao cliente                  PIX no checkout, valor fixo        PIX no checkout, valor estimado + 20% buffer
+
+  Comprovação                           Não necessária                     Foto da nota fiscal obrigatória
+
+  Reconciliação                         Não há ajuste                      Crédito wallet (sobra) ou PIX adicional (estouro)
+
+  Margem da plataforma                  Comissão sobre itens (9-7%)        Markup 5% + take rate frete
+
+  Tempo total típico                    30-45 min                          35-60 min
+  ------------------------------------- ---------------------------------- ---------------------------------------------------
+
+5.2 Como o cliente experimenta os dois fluxos
+
+Para o cliente, a diferença entre os dois fluxos é invisível na superfície e gradual na descoberta:
+
+1.  Cliente abre o app, vê home com categorias (Restaurantes, Mercados, Farmácias) e um botão Qualquer coisa.
+
+2.  Se clica em uma categoria, vê estabelecimentos verificados com cardápio. Pedido segue fluxo verificado.
+
+3.  Se clica em Qualquer coisa ou usa busca livre digitando coisa que não está no catálogo, entra no fluxo freeform.
+
+4.  Se digita nome de estabelecimento verificado na busca, o app reconhece e oferece o caminho verificado.
+
+5.  Se digita texto livre sem match, o app oferece o fluxo freeform automaticamente.
+
+A magia da experiência é que o cliente nunca precisa entender que existem dois fluxos. O sistema decide pelo contexto.
+
+5.3 Por que essa arquitetura supera os modelos puros
+
+5.3.1 O que ganha em relação ao modelo iFood (só verificados)
+
+-   Funciona com 0 estabelecimentos cadastrados (freeform supre)
+
+-   Atende demandas atípicas (turista pede coisa estranha de lugar que não está no app)
+
+-   Cresce o catálogo organicamente via demanda real
+
+-   Reduz custo comercial de captação inicial
+
+5.3.2 O que ganha em relação ao TaskRabbit/Lalamove (só freeform)
+
+-   Cliente tem segurança de preço fixo quando quer (escolhe verificado)
+
+-   Tempo de entrega previsível para restaurantes (preparo no estabelecimento)
+
+-   Estabelecimentos podem entrar formalmente quando querem
+
+-   Margem maior em verificados (comissão sobre itens, não só markup)
+
+5.4 Quando cada fluxo se aplica naturalmente
+
+  -------------------------------------------------------- ----------------------------------------------------------
+  **Cenário**                                              **Fluxo natural**
+
+  Comida preparada (pizza, hambúrguer, prato feito)        Verificado (estabelecimento prepara)
+
+  Produto industrializado (cerveja, refrigerante, snack)   Freeform (entregador compra)
+
+  Remédio sem receita                                      Freeform
+
+  Remédio com receita                                      Verificado farmácia
+
+  Lista de mercado                                         Freeform
+
+  Padaria --- pão fresco, café                             Pode ser ambos, padaria escolhe se entra como verificada
+
+  Item de pousada (proteção solar, repelente)              Freeform
+
+  Refeição em restaurante específico                       Verificado se o restaurante está cadastrado
+  -------------------------------------------------------- ----------------------------------------------------------
+
+5.5 Estratégia anti-canibalização
+
+Risco real: cliente pedir pizza via freeform mesmo havendo pizzaria verificada, e a pizzaria verificada perder o negócio. Mitigações:
+
+-   **Categorias específicas só funcionam via verificado:** Quando cliente busca pizza, hambúrguer, comida preparada quente, o app sempre oferece os verificados primeiro. Freeform para esses casos paga taxa premium.
+
+-   **Sugestão dirigida:** Cliente digita pizza em busca livre, o app responde temos pizzarias verificadas, quer ver? Não bloqueia, mas direciona.
+
+-   **Aviso pro cliente:** Quando insiste em freeform para item de verificado disponível, app mostra você pode esperar mais e pagar taxa maior, ou pedir da pizzaria X que tá pronta em 30min.
+
+-   **Estabelecimento verificado tem prioridade no matching:** Quando há duas opções, verificado aparece primeiro.
+
+6\. Fluxo Verificado (estabelecimentos cadastrados)
+
+O fluxo verificado é o caminho clássico de delivery, simplificado para o contexto do LEVÔ. Este capítulo descreve a operação completa.
+
+6.1 Cadastro do estabelecimento
+
+Onboarding deliberadamente simples para não criar barreira:
+
+6.  Estabelecimento procura o LEVÔ ou é abordado pelo sócio operacional.
+
+7.  Preenche cadastro com CNPJ, dados bancários PIX, 3 fotos do local.
+
+8.  Cadastra produtos básicos (nome, preço, foto opcional). Mínimo 5 produtos para entrar no ar.
+
+9.  Sócio operacional aprova manualmente após verificação presencial.
+
+10. Estabelecimento recebe link do painel via WhatsApp e treinamento de 15 minutos.
+
+6.2 Catálogo
+
+Estrutura simplificada do catálogo:
+
+-   Produto: nome, descrição opcional, preço base, foto, categoria, disponibilidade
+
+-   Variações: tamanho (P/M/G), tipo (com/sem cebola), ponto da carne
+
+-   Adicionais: queijo extra, bacon, refrigerante, sobremesa
+
+-   Grupos de adicionais: escolha 1 (obrigatório), escolha até 3 (opcional)
+
+-   Horários: produto disponível apenas em horário específico (café da manhã até 11h)
+
+-   Disponibilidade: produto ativo/inativo, controle pelo estabelecimento
+
+6.3 Comissão escalonada
+
+Estabelecimento paga comissão decrescente conforme volume mensal:
+
+  ------------------------ ----------------------- -----------------------------------------------------------
+  **Volume mensal**        **Comissão**            **Justificativa**
+
+  Até R\$ 5.000            9%                      Volume inicial, custo operacional proporcionalmente maior
+
+  R\$ 5.000 a R\$ 15.000   8%                      Volume médio, fidelização
+
+  Acima de R\$ 15.000      7%                      Volume alto, recompensa por crescimento
+  ------------------------ ----------------------- -----------------------------------------------------------
+
+Comissão é cobrada apenas sobre o valor dos itens. Não incide sobre frete ou taxa de serviço.
+
+6.4 Boost de visibilidade (opcional)
+
+Estabelecimento que quer destaque pode contratar boost pago:
+
+  ----------------------- ----------------------- -----------------------------------------------------
+  **Plano**               **Valor mensal**        **Benefícios**
+
+  Bronze                  R\$ 79                  Topo da categoria, selo Recomendado
+
+  Prata                   R\$ 129                 Topo + banner na home
+
+  Ouro                    R\$ 199                 Topo + banner + push semanal aos clientes da região
+  ----------------------- ----------------------- -----------------------------------------------------
+
+6.5 Fluxo operacional
+
+11. Cliente faz pedido no app, escolhe itens, paga PIX.
+
+12. Estabelecimento recebe notificação via push + WhatsApp em até 30 segundos.
+
+13. Estabelecimento confirma aceitação em até 5 minutos.
+
+14. Início do preparo. Sistema calcula tempo estimado.
+
+15. Sistema dispara busca por entregador antes do final do preparo.
+
+16. Entregador aceita, vai ao estabelecimento.
+
+17. Estabelecimento entrega ao entregador (identificação por código de retirada).
+
+18. Entregador leva ao cliente, confirma com código de 4 dígitos.
+
+19. Split de pagamento executado: estabelecimento recebe (itens menos comissão), entregador recebe frete, plataforma recebe taxa e comissão.
+
+6.6 Pausa e horários
+
+Estabelecimento pode pausar novos pedidos a qualquer momento (cozinha cheia, falta de pessoal). Pedidos em andamento continuam. Pausa expira em 15, 30 ou 60 minutos conforme escolha.
+
+Horário de funcionamento configurável por dia da semana e por feriado. App só permite pedido para estabelecimentos abertos.
+
+6.7 Política de mesma carta
+
+Termo de adesão exige preços no app iguais ou menores que no balcão. Penalidades por violação:
+
+-   1ª violação: alerta + obrigatoriedade de equalização em 7 dias
+
+-   2ª violação: aumento de comissão em 2 pontos por 30 dias
+
+-   3ª violação: suspensão temporária
+
+-   4ª violação: descadastramento
+
+Violações detectadas via mystery shopping (a partir do mês 4) e denúncias de clientes.
+
+7\. Fluxo Freeform (entregador como shopper)
+
+O fluxo freeform é o coração da inovação do LEVÔ. Cliente pede qualquer coisa de qualquer lugar, entregador compra em seu nome, plataforma gerencia o financeiro com segurança. Este capítulo detalha cada etapa.
+
+7.1 Criação do pedido
+
+Cliente cria pedido livre com os seguintes campos:
+
+-   **O que comprar (obrigatório, texto livre):** Exemplo: 2kg de açúcar refinado e 6 cervejas Original lata.
+
+-   **Onde comprar (opcional, texto livre):** Exemplo: Mercadinho do Zé, na rua principal. Se vazio, entregador decide.
+
+-   **Endereço de entrega (obrigatório):** POI conhecido ou texto livre + GPS aproximado.
+
+-   **Valor estimado pelo cliente (opcional):** Limite máximo que está disposto a pagar pelos itens. Ajuda no matching.
+
+-   **Foto opcional do produto:** Cliente pode anexar foto se for difícil descrever.
+
+-   **Observações:** Para entregador. Exemplo: prefira marca X se tiver.
+
+7.2 Match e broadcasting
+
+Pedido criado entra em estado BROADCASTING. Sistema busca entregadores compatíveis:
+
+20. Entregadores online no raio do pedido recebem notificação.
+
+21. Filtro: se entregador está em modo rota, considera apenas pedidos compatíveis com a rota.
+
+22. Notificação tem janela de 90 segundos para aceitar.
+
+23. Primeiro a aceitar fica com o pedido. Outros recebem cancelamento da oferta.
+
+24. Se ninguém aceita em 90s, segunda rodada com raio expandido.
+
+25. Após 3 rodadas (5 minutos totais) sem aceite, sistema notifica cliente e oferece cancelamento.
+
+7.3 Negociação de valor (estado único do freeform)
+
+Esta é a etapa nova que distingue o freeform do delivery tradicional. Após aceite, antes do pagamento:
+
+26. Chat in-app abre automaticamente entre cliente e entregador.
+
+27. Entregador tem 5 minutos para estimar valor real dos itens.
+
+28. Comunica via chat: estimativa de R\$ X para os itens, mais frete R\$ Y.
+
+29. Cliente confirma a estimativa via botão Aceitar e pagar.
+
+30. Se cliente recusa ou silencia 5 min, pedido volta para broadcasting (sem penalidade ao entregador).
+
+31. Se cliente aceita, sistema gera PIX no valor estimado + 20% buffer + frete + taxa de serviço.
+
+**Política híbrida de recusa**
+
+Antes do PIX confirmado (durante negociação): entregador pode recusar sem penalidade. Aprendizado livre. Após o PIX confirmado: recusa gera penalidade (alerta, bloqueio temporário, bloqueio prolongado). Compromisso assumido.
+
+7.4 Pagamento com buffer
+
+Cliente paga PIX no valor estimado + 20% buffer. Exemplo:
+
+Estimativa do entregador: R\$ 50 em itens
+
+Buffer 20%: R\$ 10
+
+Frete: R\$ 8
+
+Taxa de serviço: R\$ 3
+
+Markup convenience 5%: R\$ 2,50
+
+Total cobrado: R\$ 73,50
+
+Buffer cobre variações de preço real. Em 95% dos casos, o valor real fica dentro do estimado + 20%.
+
+7.5 Liberação de fundos para o entregador
+
+Após pagamento confirmado, sistema libera o valor de compra para a wallet do entregador como saldo bloqueado para esta operação. Entregador pode:
+
+-   Sacar via PIX próprio antes de ir ao estabelecimento (compra com PIX próprio depois)
+
+-   Manter como saldo na carteira do app e quitar via reconciliação
+
+Em V1.1: cartão pré-pago da plataforma (Caju, Flash) elimina necessidade de saque, entregador usa direto no estabelecimento.
+
+7.6 Compra no estabelecimento
+
+Entregador vai ao estabelecimento e compra como cliente comum. Estabelecimento não sabe (na maioria dos casos) que o pedido vem do app. Cobranças e procedimentos:
+
+-   Compra com PIX próprio, dinheiro vivo ou cartão (depende do estabelecimento)
+
+-   Foto da nota fiscal ou recibo é obrigatória
+
+-   Foto deve mostrar: nome do estabelecimento, data, valor total, itens (legíveis)
+
+-   Sistema valida visualmente a foto (operação humana no MVP, OCR em V1.1)
+
+7.7 Fluxos de exceção no freeform
+
+Quatro cenários frequentes que exigem tratamento específico:
+
+7.7.1 Item não encontrado
+
+Entregador no mercado descobre que não tem leite integral. Opções no chat:
+
+-   Substituir por similar (entregador fotografa opções e cliente decide)
+
+-   Cancelar apenas o item faltante e ajustar pedido
+
+-   Tentar outro estabelecimento (com frete adicional ou absorvido pela plataforma)
+
+7.7.2 Estouro do buffer (passou de 20%)
+
+Entregador percebe que vai gastar mais do que estimado + buffer. Antes de comprar:
+
+32. Chat alerta cliente sobre o estouro com valor real.
+
+33. Cliente confirma e paga PIX adicional via link gerado pelo app.
+
+34. Entregador segue com a compra.
+
+35. Se cliente recusa o PIX adicional, opções: reduzir pedido (tirar item) ou cancelar com reembolso parcial.
+
+7.7.3 Sobra (valor real menor que estimado + buffer)
+
+Caso comum quando entregador é conservador na estimativa. Procedimento automático:
+
+36. Sistema calcula diferença após reconciliação.
+
+37. Diferença vira crédito automático na wallet do cliente.
+
+38. Cliente recebe notificação: R\$ X de crédito disponível para próximo pedido.
+
+39. Crédito tem validade de 90 dias.
+
+7.7.4 Estabelecimento fechado ou produto sem estoque generalizado
+
+Entregador chega no estabelecimento e descobre que está fechado ou que o produto principal acabou.
+
+40. Chat informa cliente.
+
+41. Cliente decide: tentar outro estabelecimento (com possível ajuste de frete) ou cancelar.
+
+42. Se cancela: reembolso integral, frete pago ao entregador pelo deslocamento perdido (custo absorvido pela plataforma).
+
+7.8 Entrega e confirmação
+
+Entregador leva os itens ao cliente. Confirmação por código de 4 dígitos exibido no app do cliente, repassado verbalmente ou via tecla. Se cliente não está presente, foto da entrega + chat de confirmação. Sem confirmação, entrega não é finalizada.
+
+7.9 Reconciliação financeira
+
+Após confirmação, sistema executa reconciliação:
+
+  ----------------------------------------------------------------- -------------------------------------------------------
+  **Cenário**                                                       **Ação**
+
+  Valor real igual ou menor que estimado (sem buffer)               Sobra integral vira crédito wallet do cliente
+
+  Valor real entre estimado e estimado + 20% (buffer)               Sobra dentro do buffer vira crédito wallet do cliente
+
+  Valor real igual a estimado + 20%                                 Sem ajuste, transação fechada
+
+  Valor real superior ao buffer (já tratado no momento da compra)   Cliente já pagou adicional, transação fechada
+  ----------------------------------------------------------------- -------------------------------------------------------
+
+Split de pagamento é executado simultaneamente: entregador recebe frete líquido, plataforma fica com taxa de serviço + markup + take rate frete, sobra reservada para wallet do cliente.
+
+**PARTE II**
+
+**Engenharia**
+
+*Como o LEVÔ funciona por baixo do capô*
+
+8\. Stack Técnico e Arquitetura
+
+O stack técnico do LEVÔ é deliberadamente conservador, focado em ferramentas que o time já domina e que permitem entregar em 60-90 dias sem dependências exóticas. A arquitetura é desacoplada: frontend independente do backend, backend independente dos workers, todos compartilhando banco e cache através de interfaces bem definidas.
+
+8.1 Visão geral do stack
+
+  ------------------------------ ------------------------------------------- ------------------------------------------------
+  **Camada**                     **Tecnologia**                              **Justificativa**
+
+  Frontend PWA                   React 18 + Vite 6 + TypeScript              Padrão de projetos desacoplados, build rápido
+
+  Estilização                    CSS globals com variáveis CSS               Sem Tailwind, sem CSS-in-JS
+
+  Service Worker                 vite-plugin-pwa (Workbox)                   Offline básico, push notifications
+
+  Backend API                    Node 22 + Express 5 + TypeScript            Padrão de projetos desacoplados
+
+  HTTP client                    Fetch nativo do Node 22                     Sem axios, sem node-fetch
+
+  Validação                      Zod                                         Schema validation tipado
+
+  Logs                           Pino                                        Estruturado, performante
+
+  Banco de dados                 Supabase (PostgreSQL 15 + RLS + Realtime)   Realtime essencial para rastreio
+
+  Extensão geográfica            PostGIS                                     Polígonos, raio, proximidade
+
+  Filas e jobs                   BullMQ + IORedis                            Notificações, retry, fechamento financeiro
+
+  Cache e filas                  Redis (Railway Addon)                       Mesma rede privada que API e workers
+
+  Pagamento BR                   Asaas (PIX + boleto + cartão BR)            Padrão da casa, conformidade BR
+
+  Pagamento internacional        Stripe (cartão intl + PayPal + wallets)     Cobertura de turistas estrangeiros
+
+  E-mail                         Resend                                      Padrão da casa
+
+  Push notifications             Web Push API + VAPID                        Nativo em Android, parcial em iOS 16.4+
+
+  WhatsApp Business              Z-API                                       Notificação a estabelecimentos não-app-savvy
+
+  Mapas                          Mapbox GL JS                                Tiles customizáveis, geocoding
+
+  Storage de imagens             Cloudflare R2                               Fotos de produtos, notas fiscais, comprovantes
+
+  Hospedagem frontend            Vercel                                      Free tier, CDN global, deploy via Git
+
+  Hospedagem backend e workers   Railway                                     API + workers + Redis no mesmo projeto
+
+  Monitoramento                  Sentry + Posthog                            Erros e analytics de produto
+
+  Alertas críticos               Telegram bot                                Push instantâneo para CTO e operação
+  ------------------------------ ------------------------------------------- ------------------------------------------------
+
+8.2 Arquitetura lógica
+
+O sistema é composto por frontends desacoplados e quatro serviços no Railway, todos compartilhando rede privada interna:
+
+8.2.1 Frontends (Vercel)
+
+-   **App Cliente (React + Vite, PWA):** Consome API REST do backend + assina canal Realtime Supabase do pedido para atualizações de status e localização do entregador.
+
+-   **App Entregador (React + Vite, PWA):** Consome API REST + publica localização periodicamente quando online + assina canal de pedidos disponíveis.
+
+-   **Painel Estabelecimento (React + Vite, web):** Consome API REST + assina canal Realtime para notificação de novos pedidos. Acessado pelo celular do balcão.
+
+-   **Backoffice administrativo (React + Vite, web):** Acesso completo via service role do Supabase com proteção JWT. Operação, suporte, financeiro.
+
+8.2.2 Serviços no Railway
+
+-   **levo-api:** Web service Express, expõe API REST pública na porta 3000. Atende todos os frontends. Domínio público com TLS automático.
+
+-   **levo-workers:** Worker service sem porta exposta. Consome filas BullMQ. Processa matching de entregadores, webhooks de pagamento, reconciliação financeira, notificações.
+
+-   **levo-bull-board:** Dashboard de filas BullMQ. Acesso protegido por basic auth. Permite inspeção e retry manual de jobs.
+
+-   **levo-redis:** Redis addon. Conectado via REDIS_URL interna (redis.railway.internal), latência sub-milissegundo. Snapshots diários automáticos.
+
+8.2.3 Workers BullMQ
+
+Quatro filas principais com workers dedicados:
+
+-   matching: busca de entregador disponível, ordenação por proximidade, notificações em rodadas com timeout de 90 segundos
+
+-   payments: processamento de webhooks (Asaas e Stripe), atualização de pedido, lançamentos na wallet interna, reconciliação
+
+-   notifications: push, e-mail, WhatsApp, SMS
+
+-   financial: rotina diária de fechamento, conciliação cruzada entre gateways, geração de relatórios
+
+8.3 Comunicação entre serviços
+
+  ----------------------- ------------------------------------ ---------------------------------------
+  **Origem**              **Destino**                          **Protocolo**
+
+  Frontend                levo-api (público)                   HTTPS REST
+
+  Frontend                Supabase Realtime                    WebSocket
+
+  levo-api                Supabase (banco)                     PostgreSQL via conexão direta
+
+  levo-api                Redis                                redis.railway.internal (rede privada)
+
+  levo-workers            Redis                                redis.railway.internal (rede privada)
+
+  levo-workers            Supabase (banco)                     PostgreSQL
+
+  levo-workers            APIs externas (Asaas, Stripe, etc)   HTTPS
+
+  Asaas e Stripe          levo-api (webhook)                   HTTPS POST público com signature
+
+  levo-bull-board         Redis                                redis.railway.internal
+  ----------------------- ------------------------------------ ---------------------------------------
+
+**Por que centralizar no Railway**
+
+Decisão estruturante: Redis no Railway em vez de Upstash. Três motivos: latência interna zero (rede privada), sem cobrança por comando (BullMQ é faminto), e billing único. Operacionalmente mais simples --- um painel, um sistema de logs, uma billing.
+
+8.4 Por que PWA e não nativo
+
+O LEVÔ começa como PWA pelos seguintes motivos:
+
+-   Time-to-market 60 dias inviabiliza nativo
+
+-   Sem fricção de loja de aplicativos (instalação via QR code)
+
+-   Atualização instantânea sem aprovação de loja
+
+-   Service worker resolve offline básico
+
+-   Compatível com Android (90%+ dos usuários alvo)
+
+Limitações aceitas no MVP:
+
+-   iOS tem push notifications limitadas (apenas 16.4+ com PWA instalada)
+
+-   Sem acesso a Bluetooth, Wi-Fi scanning, sensores avançados
+
+-   Captura de localização em background é menos confiável
+
+Migração para nativo (React Native + Expo SDK 55) entra em V1.1 após validação de mercado, aproveitando o padrão dos outros projetos da casa.
+
+8.5 Custo estimado de infraestrutura
+
+  ---------------------------------------------- ----------------------- --------------------------
+  **Serviço**                                    **Plano**               **Custo mensal**
+
+  Railway (API + Workers + Redis + Bull Board)   Pro                     \~R\$ 250
+
+  Vercel (4 frontends)                           Hobby/free              R\$ 0
+
+  Supabase                                       Pro (8GB)               R\$ 150
+
+  Cloudflare R2                                  Free tier inicial       R\$ 0-30
+
+  Mapbox                                         Free tier inicial       R\$ 0-100
+
+  Asaas                                          Conta PJ                Só taxas sobre transação
+
+  Stripe                                         Pay as you go           Só taxas sobre transação
+
+  Resend                                         Free tier               R\$ 0
+
+  Z-API                                          Plano básico            R\$ 89
+
+  Sentry                                         Free tier               R\$ 0
+
+  Posthog                                        Free tier (1M events)   R\$ 0
+
+  Total fixo MVP                                                         \~R\$ 600/mês
+  ---------------------------------------------- ----------------------- --------------------------
+
+Custos variáveis (taxas de gateway, conforme transação processada) são absorvidos diretamente pelo modelo de receita e não aparecem como custo fixo. Em escala (R\$ 280k GMV/mês), taxas combinadas Asaas + Stripe ficam em torno de R\$ 4.700/mês (1.7% sobre GMV).
+
+8.6 Estratégia de deploy
+
+8.6.1 Ambientes
+
+-   Local: Vite dev server + Node API + Redis local via Docker + Supabase local opcional
+
+-   Staging: branch develop no Vercel + branch develop no Railway + Supabase staging project
+
+-   Produção: branch main com deploy automatizado em todos
+
+8.6.2 Pipeline
+
+43. Push para branch desenvolvedor
+
+44. CI executa lint, type-check, testes unitários
+
+45. Se passar, deploy preview no Vercel
+
+46. Merge em develop dispara deploy staging completo
+
+47. Merge em main dispara deploy produção, com smoke tests pós-deploy
+
+48. Rollback automático se smoke test falhar
+
+8.7 Pontos de atenção arquitetural
+
+-   **Singleton de Redis:** Cada serviço precisa de duas conexões Redis: uma para BullMQ (com maxRetriesPerRequest=null obrigatório) e outra para cache/rate-limit. Reaproveitar a mesma instância trava BullMQ.
+
+-   **Webhook em rede pública:** Asaas e Stripe não acessam rede privada interna. Webhooks vão para o domínio público de levo-api. Garantir TLS e signature validation.
+
+-   **Express com raw body para webhooks:** Stripe valida assinatura no body bruto. Configurar express.raw() apenas na rota do webhook, antes do express.json() global.
+
+-   **Realtime do Supabase tem limite de conexões:** Plano Pro suporta 500 conexões simultâneas. Em alta temporada com 200 entregadores online + clientes acompanhando pedido, monitorar e escalar.
+
+-   **PostGIS em queries críticas:** Sempre usar índice GIST nas colunas geográficas. Sem índice, ST_DWithin é O(n) e mata a performance em escala.
+
+9\. Geolocalização em Camadas
+
+Geolocalização precisa em Ilha Grande é um dos maiores desafios técnicos do LEVÔ. GPS funciona mal em mata fechada e ruelas estreitas. Endereços não existem formalmente. Trilhas não estão em mapas. A solução é uma stack de 5 camadas que trabalham em paralelo, com fallback humano sempre disponível.
+
+9.1 As 5 camadas
+
+9.1.1 Camada 1 --- GPS do dispositivo
+
+Captura via Geolocation API nativa do navegador. Configuração:
+
+navigator.geolocation.watchPosition(success, error, {
+
+enableHighAccuracy: true, // GPS, não só Wi-Fi/celular
+
+maximumAge: 5000, // cache 5s
+
+timeout: 10000
+
+});
+
+Precisão real esperada em Ilha Grande:
+
+  ----------------------------------- -----------------------------------
+  **Local**                           **Precisão típica**
+
+  Aberto (praia, orla)                5-10 metros
+
+  Centro da vila                      15-30 metros
+
+  Trilhas com vegetação               20-50 metros
+
+  Indoor (pousada, restaurante)       50-100+ metros
+  ----------------------------------- -----------------------------------
+
+Importante: o campo accuracy retornado pelo GPS é uma estimativa, não garantia. Pode dizer 10m e estar 80m fora em mata fechada.
+
+9.1.2 Camada 2 --- Mapbox
+
+Mapbox cobre 30% do problema de localização. Usos específicos:
+
+-   Tiles de mapa para visualização
+
+-   Geocoding direto (endereço → coordenadas) para ruas principais
+
+-   Geocoding reverso para descrição aproximada de coordenadas
+
+-   Routing entre pontos mapeados
+
+Custo: free tier até 50k loads/mês, depois \~US\$ 0,50/mil. Para MVP, custo previsto R\$ 50-300/mês.
+
+Limitações:
+
+-   Não conhece Pousada Cantinho do Mar
+
+-   Não conhece trilha para Praia Preta
+
+-   Roteamento padrão é inútil para trilhas e atalhos da ilha
+
+9.1.3 Camada 3 --- POI proprietário da plataforma
+
+Esta camada é o diferencial competitivo. Base própria de pontos de interesse construída colaborativamente.
+
+Estrutura da tabela poi_local:
+
+\- id, name, aliases (array de nomes alternativos)
+
+\- description (texto livre orientativo)
+
+\- location (POINT geográfico, indexado PostGIS)
+
+\- category (pousada, restaurante, ponto_referencia, residência)
+
+\- added_by (entregador ou cliente que cadastrou)
+
+\- verified (validado pela operação)
+
+\- photo_url (foto da fachada)
+
+\- approximate_radius_m (raio de imprecisão)
+
+\- visits_count, last_used_at
+
+Como a base cresce organicamente:
+
+49. Primeira entrega para endereço novo: entregador chega, confirma estou aqui, sistema captura coordenadas GPS reais.
+
+50. Sistema pergunta: salvar como ponto?
+
+51. Entregador nomeia, descreve, fotografa a fachada.
+
+52. Próxima entrega para o mesmo lugar usa o POI cadastrado.
+
+53. Em 60 dias de operação, todos os endereços relevantes do Abraão estarão mapeados.
+
+**Vantagem competitiva durável**
+
+O POI próprio é o ativo mais difícil de replicar do LEVÔ. Concorrente que entrar em Ilha Grande precisa refazer essa base do zero, levando 6-12 meses de operação. Por isso, deve ser tratado como propriedade intelectual estratégica e protegido contratualmente.
+
+9.1.4 Camada 4 --- Wi-Fi e Bluetooth fingerprint (V2)
+
+Esta camada exige app nativo. PWA não tem acesso a Wi-Fi scanning. Fica como diferencial pós-MVP.
+
+Como funciona quando virar nativo:
+
+-   App escaneia redes Wi-Fi próximas (BSSID + intensidade) em pontos conhecidos
+
+-   Constrói fingerprint do local
+
+-   Em entregas futuras, mesmo fingerprint = mesmo local, precisão sub-10m
+
+-   Funciona indoor e em mata onde GPS falha
+
+9.1.5 Camada 5 --- Confirmação humana (sempre)
+
+Independente das outras camadas, sempre há fallback humano:
+
+-   Cliente cadastra endereço com texto livre + foto da fachada + coordenadas aproximadas
+
+-   Entregador no momento da entrega chat com cliente para últimos metros
+
+-   Plataforma com WhatsApp da operação como último recurso
+
+Em comunidade pequena, a confirmação humana não é falha do sistema, é feature. Cliente e entregador estão a 5 minutos de distância e se comunicam direto.
+
+9.2 Áreas de cobertura e geofencing
+
+Vila do Abraão é dividida em zonas modeladas como polígonos PostGIS:
+
+  ---------------------------- ------------------------------------ ------------------------------------
+  **Zona**                     **Característica**                   **Tratamento**
+
+  Centro Vila                  Rua principal, alta densidade        Tempo padrão, sem sobretaxa
+
+  Praia do Abraão              Faixa de areia, atendimento direto   Tempo padrão
+
+  Bairro do Holandês           Subida, distância média              +R\$ 2 sobretaxa
+
+  Praia Preta                  Trilha de 30min                      +R\$ 8 sobretaxa, atendida até 18h
+
+  Lagoas e praias remotas      Sem moradia, apenas turismo de dia   Não atendida no MVP
+
+  Saco do Céu e outras vilas   Inter-vila por barco                 V2
+  ---------------------------- ------------------------------------ ------------------------------------
+
+9.3 Detecção de fraude de localização
+
+Localização do entregador pode ser falsificada (mock GPS no Android). Mitigações:
+
+-   Velocidade impossível detectada (200 km/h andando)
+
+-   Saltos geográficos (500m → 2km instantâneo)
+
+-   Flag isMock exposta pela API Android
+
+-   Coordenadas perfeitas demais (mock GPS gera 0m de erro)
+
+No MVP, monitoramento passivo sem bloqueio. Em V1.1, alertas operacionais. Em V2, bloqueio automático em casos óbvios.
+
+10\. Máquina de Estados do Pedido
+
+Pedido no LEVÔ tem ciclo de vida com múltiplos estados, transições não-lineares e dois fluxos paralelos. Modelar isso como máquina de estados finita é a única forma de garantir consistência, comportamento previsível e auditoria adequada.
+
+10.1 Estados canônicos
+
+10.1.1 Estados comuns aos dois fluxos
+
+  ----------------------------------- -----------------------------------------
+  **Estado**                          **Descrição**
+
+  CREATED                             Pedido criado, ainda não pago
+
+  PAYMENT_PENDING                     Aguardando confirmação de pagamento PIX
+
+  PAYMENT_FAILED                      Pagamento expirou ou falhou
+
+  IN_DELIVERY                         Entregador a caminho do cliente
+
+  DELIVERED                           Entrega confirmada
+
+  COMPLETED                           Split executado, pedido fechado
+
+  CANCELED_BY_CUSTOMER                Cliente cancelou
+
+  DISPUTED                            Cliente abriu disputa pós-entrega
+
+  REFUNDED                            Reembolso executado
+  ----------------------------------- -----------------------------------------
+
+10.1.2 Estados específicos do Fluxo Verificado
+
+  ----------------------------------- ----------------------------------------
+  **Estado**                          **Descrição**
+
+  AWAITING_MERCHANT_ACCEPT            Aguardando estabelecimento aceitar
+
+  MERCHANT_ACCEPTED                   Estabelecimento aceitou
+
+  MERCHANT_REJECTED                   Estabelecimento recusou
+
+  MERCHANT_TIMEOUT                    Não respondeu em 5 minutos
+
+  PREPARING                           Em preparação
+
+  AWAITING_COURIER                    Procurando entregador
+
+  COURIER_ASSIGNED                    Entregador alocado
+
+  COURIER_AT_PICKUP                   Entregador no estabelecimento
+
+  PICKED_UP                           Pedido retirado
+
+  NO_COURIER_AVAILABLE                Sem entregador após esgotar tentativas
+  ----------------------------------- ----------------------------------------
+
+10.1.3 Estados específicos do Fluxo Freeform
+
+  ----------------------------------- -------------------------------------------------------
+  **Estado**                          **Descrição**
+
+  BROADCASTING                        Pedido visível para entregadores
+
+  NEGOTIATING_VALUE                   Chat aberto para negociação de valor
+
+  VALUE_AGREED                        Valor aceito pelo cliente
+
+  AWAITING_PAYMENT                    Aguardando PIX do valor estimado + buffer
+
+  PURCHASING                          Entregador comprando no estabelecimento
+
+  RECEIPT_PHOTO_PENDING               Aguardando foto da nota fiscal
+
+  VALUE_OVERFLOW_ALERT                Estouro do buffer, aguardando aceite de PIX adicional
+
+  RECONCILED                          Reconciliação financeira concluída
+  ----------------------------------- -------------------------------------------------------
+
+10.2 Timeouts críticos
+
+  ------------------------------------- ------------------------ --------------------------------------------------------
+  **Evento**                            **Timeout**              **Ação ao expirar**
+
+  Pagamento PIX inicial                 15 minutos               Cancela pedido
+
+  Aceite do estabelecimento             5 minutos                Cancela, reembolsa, impacta rating
+
+  Aceite do entregador por rodada       90 segundos              Próxima rodada com raio expandido
+
+  Rodadas de matching                   3 rodadas (5min total)   Notifica cliente, oferece cancelamento
+
+  Negociação de valor (freeform)        5 minutos                Pedido volta para broadcasting
+
+  Foto da nota fiscal                   10 min após PICKED_UP    Alerta operacional
+
+  Aceite de PIX adicional (estouro)     3 minutos                Cliente decide entre ajustar pedido ou cancelar
+
+  Confirmação de entrega após chegada   10 minutos               Alerta operacional + bloqueio temporário do entregador
+
+  Janela de contestação pós-entrega     24 horas                 Auto-COMPLETED, split executado
+
+  Janela de disputa formal              7 dias                   Sem mais direito a reembolso
+  ------------------------------------- ------------------------ --------------------------------------------------------
+
+10.3 Política híbrida de recusa pós-aceite
+
+Decisão estruturante: entregador pode recusar pedido em momentos diferentes com consequências diferentes.
+
+  -------------------------------------------------- ------------------------------------
+  **Momento da recusa**                              **Penalidade**
+
+  Antes de aceitar (broadcasting)                    Nenhuma
+
+  Durante negociação (estado NEGOTIATING_VALUE)      Nenhuma --- aprendizado livre
+
+  Após pagamento confirmado (1ª recusa em 30 dias)   Alerta no app
+
+  Após pagamento confirmado (2ª recusa em 30 dias)   Bloqueio de 2 horas
+
+  Após pagamento confirmado (3ª recusa em 30 dias)   Bloqueio de 24 horas
+
+  Após pagamento confirmado (4ª recusa em 30 dias)   Bloqueio de 7 dias, revisão manual
+
+  Após pagamento confirmado (5ª recusa em 30 dias)   Descadastramento
+  -------------------------------------------------- ------------------------------------
+
+Pedido cancelado pelo entregador após pagamento volta a broadcasting. Cliente é notificado de forma neutra. Novo entregador é alocado. Cliente não paga novamente.
+
+10.4 Auditoria via order_events
+
+Toda transição é persistida na tabela order_events, append-only, com:
+
+{ id, order_id, event_type, from_state, to_state,
+
+actor_type, actor_id, triggered_by, payload_json,
+
+ip_address, user_agent, created_at }
+
+Esta tabela é a fonte da verdade para resolução de disputas, auditoria financeira e debugging. Permite replay de qualquer pedido.
+
+11\. Pagamentos, Wallet Interna e Reconciliação
+
+O LEVÔ adota uma arquitetura híbrida de pagamentos com dois gateways operando em paralelo: Asaas para mercado brasileiro (PIX, boleto, cartão BR) e Stripe para mercado internacional (cartão de bandeiras internacionais, PayPal, Apple Pay, Google Pay). A escolha do gateway é invisível para o usuário --- o sistema roteia automaticamente baseado em contexto. A fonte da verdade financeira é a wallet interna em PostgreSQL, não os gateways.
+
+11.1 Por que arquitetura híbrida
+
+A Ilha Grande recebe turistas internacionais em volume relevante, especialmente em alta temporada. Limitar a operação ao Asaas excluiria essa fatia de público com alto ticket médio. Por outro lado, o Stripe é incompleto no Brasil --- PIX é mal precificado, split em PIX não existe nativamente, e a operação com estabelecimentos locais sem onboarding Stripe Connect é inviável.
+
+A solução é roteamento dinâmico: cada gateway opera no seu ponto forte. Asaas processa toda transação BR (a maior parte do volume). Stripe processa transações internacionais (minoria estratégica). Wallet interna unifica a operação, garantindo que o split, a reconciliação e os saques aconteçam sempre da mesma forma, independentemente do gateway de entrada.
+
+11.2 Roteamento de gateway
+
+A escolha do gateway acontece antes do checkout, baseada em sinais do contexto:
+
+  ----------------------------------------- ----------------------- ------------------------------------
+  **Cenário**                               **Gateway**             **Justificativa**
+
+  Cliente PT-BR paga PIX                    Asaas                   PIX é exclusivo do mercado BR
+
+  Cliente PT-BR paga cartão brasileiro      Asaas                   Taxa menor, split nativo
+
+  Cliente em idioma EN/ES no app            Stripe (primeiro)       Turista internacional provável
+
+  Cartão com BIN internacional              Stripe                  Asaas não processa bem cartão intl
+
+  Cliente escolhe PayPal                    Stripe                  Único que integra PayPal
+
+  Cliente escolhe Apple Pay ou Google Pay   Stripe                  Suporte mais maduro
+
+  Pousada B2B paga fatura mensal            Asaas                   Boleto e PIX consolidado
+
+  Cliente já cadastrou cartão antes         Mesmo gateway           Token é gateway-specific
+
+  Saque de entregador ou estabelecimento    Asaas                   PIX BR é mais barato e instantâneo
+  ----------------------------------------- ----------------------- ------------------------------------
+
+11.3 Interface unificada no código
+
+O backend implementa um PaymentService com interface única, mascarando a diferença entre gateways:
+
+interface PaymentProvider {
+
+name: \'asaas\' \| \'stripe\';
+
+createPayment(input): Promise\<PaymentResult\>;
+
+refund(paymentId, amount?): Promise\<RefundResult\>;
+
+getStatus(paymentId): Promise\<PaymentStatus\>;
+
+handleWebhook(payload, signature): Promise\<Event\>;
+
+}
+
+O service decide o provider pelo contexto, executa a operação e persiste o resultado normalizado:
+
+class PaymentService {
+
+async charge(order, ctx) {
+
+const provider = selectProvider(ctx);
+
+const result = await provider.createPayment({\...});
+
+await this.persistPayment({
+
+orderId, providerId, providerName, status, raw
+
+});
+
+return result;
+
+}
+
+}
+
+**Princípio arquitetural**
+
+Adicionar um terceiro gateway no futuro (Mercado Pago, PagSeguro, ou nativo de PIX internacional quando estabilizar) é apenas implementar a interface PaymentProvider. Nenhum código de negócio precisa mudar. Isolar gateways é mais importante do que escolher os perfeitos.
+
+11.4 Wallet interna como fonte da verdade
+
+Decisão estruturante: o split de pagamento não é feito pelo gateway, é feito no banco de dados do LEVÔ. Quando cliente paga R\$ 100 via qualquer gateway, o valor inteiro entra na conta-master do LEVÔ (em Asaas ou Stripe). A divisão entre estabelecimento, entregador e plataforma acontece via lançamentos na wallet interna em PostgreSQL.
+
+11.4.1 Modelo de dados da wallet
+
+Duas tabelas formam o coração da operação financeira:
+
+CREATE TABLE wallets (
+
+id uuid PRIMARY KEY,
+
+user_id uuid REFERENCES users(id),
+
+user_type text CHECK (user_type IN
+
+(\'customer\', \'courier\', \'merchant\', \'lodging\')),
+
+available_cents bigint NOT NULL DEFAULT 0,
+
+blocked_cents bigint NOT NULL DEFAULT 0,
+
+currency text DEFAULT \'BRL\',
+
+updated_at timestamptz DEFAULT now()
+
+);
+
+E o ledger append-only que registra todas as movimentações:
+
+CREATE TABLE wallet_transactions (
+
+id uuid PRIMARY KEY,
+
+wallet_id uuid REFERENCES wallets(id),
+
+order_id uuid REFERENCES orders(id),
+
+type text CHECK (type IN (
+
+\'credit_blocked\', \-- ainda não saca
+
+\'credit_available\', \-- libera saque
+
+\'debit_withdraw\', \-- saque executado
+
+\'debit_chargeback\', \-- estorno
+
+\'credit_adjustment\',
+
+\'debit_adjustment\'
+
+)),
+
+amount_cents bigint NOT NULL,
+
+balance_after_cents bigint NOT NULL,
+
+reference text, \-- ID do pagamento que originou
+
+provider text, \-- \'asaas\' ou \'stripe\'
+
+created_at timestamptz DEFAULT now()
+
+);
+
+Princípios da wallet:
+
+-   Append-only --- nunca atualiza registros, sempre cria novos
+
+-   Saldo é calculado pelo último balance_after, não mantido como cache
+
+-   Toda movimentação tem referência ao pagamento original
+
+-   Provider é registrado para auditoria e reconciliação cruzada
+
+-   Order_id permite rastrear toda movimentação de um pedido específico
+
+11.4.2 Tabela payments (entrada de valores)
+
+Cada pagamento recebido (de qualquer gateway) é registrado de forma normalizada:
+
+CREATE TABLE payments (
+
+id uuid PRIMARY KEY,
+
+order_id uuid REFERENCES orders(id),
+
+provider text CHECK (provider IN (\'asaas\', \'stripe\')),
+
+provider_payment_id text,
+
+amount_cents bigint NOT NULL,
+
+currency text NOT NULL,
+
+fx_rate numeric, \-- caso conversão
+
+amount_brl_cents bigint, \-- normalizado em BRL
+
+status text,
+
+method text, \-- pix, credit_card, paypal\...
+
+raw_response jsonb,
+
+created_at timestamptz DEFAULT now()
+
+);
+
+11.5 Fluxo de pagamento --- verificado
+
+Exemplo concreto: cliente turista PT-BR pede pizza de R\$ 100 (R\$ 80 itens + R\$ 12 frete + R\$ 8 taxas). Paga via PIX.
+
+54. Cliente confirma pedido no app, PaymentService roteia para Asaas (PIX)
+
+55. Asaas gera QR Code PIX, cliente paga, webhook chega em até 3 segundos
+
+56. R\$ 100 entra na conta-master do LEVÔ no Asaas
+
+57. PaymentService persiste em payments e dispara split interno
+
+58. Wallet do estabelecimento: +R\$ 72,80 (R\$ 80 menos 9% comissão) blocked
+
+59. Wallet do entregador: +R\$ 10,20 (R\$ 12 menos 15% take rate) blocked
+
+60. Wallet da plataforma: +R\$ 17,00 (R\$ 7,20 comissão + R\$ 8 taxa + R\$ 1,80 take rate) available
+
+61. Após COMPLETED, valores blocked viram available para estabelecimento e entregador
+
+62. Saques via PIX/Asaas da conta-master para conta destino, em D+0
+
+11.6 Fluxo de pagamento --- freeform
+
+O fluxo freeform tem complexidade adicional pelo buffer e reconciliação. Exemplo: cliente pede R\$ 50 estimados em itens livres.
+
+11.6.1 Cobrança inicial com buffer
+
+Após aceite no chat, sistema gera cobrança via gateway escolhido:
+
+Total cobrado = estimado \* 1.20 + frete + taxa_serviço + markup_5%
+
+R\$ 50 \* 1.20 + R\$ 8 + R\$ 3 + R\$ 2,50 = R\$ 73,50
+
+11.6.2 Liberação para o entregador
+
+Após pagamento confirmado, R\$ 60 (R\$ 50 + buffer R\$ 10) vão para wallet bloqueada de operação do entregador. Ele pode:
+
+-   Sacar para PIX próprio antes de ir ao estabelecimento
+
+-   Manter como saldo e quitar via reconciliação posterior (V1.1: cartão pré-pago Caju)
+
+11.6.3 Reconciliação após foto da nota
+
+  ----------------------------------------- -------------------------------------------------------------------
+  **Cenário**                               **Ação na wallet**
+
+  Real menor ou igual a estimado            Sobra integral vira credit_available na wallet do cliente
+
+  Real entre estimado e estimado + buffer   Sobra dentro do buffer vira credit_available na wallet do cliente
+
+  Real igual a estimado + buffer            Sem ajuste, saldos finalizam
+
+  Real ultrapassa buffer                    Cliente já pagou PIX adicional no momento da compra
+  ----------------------------------------- -------------------------------------------------------------------
+
+11.6.4 Split final do freeform
+
+-   Entregador: recebe frete líquido (frete menos 15% take rate)
+
+-   Plataforma: taxa serviço + markup 5% + take rate frete
+
+-   Cliente: crédito wallet se houver sobra (validade 90 dias)
+
+11.7 Conversão cambial em pagamentos Stripe
+
+Turistas internacionais pagam em moeda local (USD, EUR, GBP). O LEVÔ precifica internamente em BRL e a conversão acontece no momento do pagamento:
+
+63. Cliente vê preço final em moeda local no checkout (fx_rate informado por Stripe)
+
+64. Stripe processa em USD/EUR e converte para BRL no payout
+
+65. Spread cambial: aproximadamente 2% acima do meio de mercado
+
+66. Spread é absorvido pela margem da taxa de serviço
+
+67. Payment registrado com amount original em moeda local + amount_brl_cents normalizado
+
+**Pix Internacional (futuro)**
+
+Em V1.1, considerar Pix Internacional (Asaas já oferece em beta). Permite turista no exterior pagar via app do banco internacional usando QR Code Pix. Quando estabilizar, reduz dependência do Stripe e baixa custo por transação internacional em mais da metade.
+
+11.8 Política de saques
+
+  ---------------------------------- --------------------- ----------------- -----------------
+  **Tipo de saque**                  **Hold**              **Limite**        **Confirmação**
+
+  Primeiro saque do entregador       48 horas              Qualquer valor    OTP via SMS
+
+  Saques de rotina (entregador)      Imediato              R\$ 20 mínimo     OTP via SMS
+
+  Saques acima de R\$ 500            24 horas              Sem máximo        OTP + revisão
+
+  Saques acima de R\$ 2.000          Revisão manual        Sem máximo        OTP + telefone
+
+  Repasse mensal a estabelecimento   D+1 do fim do ciclo   Total acumulado   Automático
+
+  Saldo de pedido em disputa         Bloqueado             Até resolução     N/A
+  ---------------------------------- --------------------- ----------------- -----------------
+
+Todos os saques são feitos via PIX/Asaas, independentemente do gateway que originou o pagamento. Isso garante que estabelecimentos e entregadores sempre recebem em BRL, sem complicação cambial. A conta-master no Stripe acumula saldo em USD/EUR e o LEVÔ faz payout periódico para conta jurídica brasileira.
+
+11.9 Política de cancelamento e reembolso
+
+Matriz de absorção de perdas em cada cenário, agora considerando ambos os gateways:
+
+  ------------------------------------------- ------------------------------- -------------------------------------------
+  **Momento**                                 **Reembolso ao cliente**        **Quem absorve a perda**
+
+  Antes do pagamento                          Não houve pagamento             Ninguém
+
+  Pago, antes do aceite                       100% via mesmo gateway          Taxa do gateway pela plataforma
+
+  Aceito pelo estabelecimento, não preparou   100%                            Taxa do gateway
+
+  Em preparo                                  Itens + frete + taxa            50% itens estabelecimento, 50% plataforma
+
+  Após COURIER_ASSIGNED                       Apenas taxa de serviço          Frete e itens absorvidos pela plataforma
+
+  Após PICKED_UP                              Via suporte humano              Análise caso a caso
+
+  Chargeback em cartão internacional          Stripe debita automaticamente   Plataforma + score do cliente
+
+  Disputa procedente pós-entrega              Conforme análise                Conforme responsabilidade
+  ------------------------------------------- ------------------------------- -------------------------------------------
+
+Reembolso sempre acontece pelo mesmo gateway do pagamento original. Cliente que pagou via Stripe recebe estorno no cartão. Cliente que pagou via PIX recebe PIX de volta. A wallet interna gera lançamento de debit_chargeback para zerar o crédito gerado anteriormente.
+
+11.10 Fundo de garantia
+
+1.5% do GMV mensal é reservado em conta separada como fundo de garantia. Cobre reembolsos, chargebacks de Stripe (que podem chegar até 4 meses após a transação), ajustes manuais e disputas em geral. Em GMV de R\$ 200.000/mês, fundo recebe R\$ 3.000 mensais. Saldo acumulado serve como buffer para meses ruins. Excesso após 6 meses pode ser realocado para crescimento.
+
+11.11 Reconciliação cruzada diária
+
+Worker BullMQ executa diariamente às 03:00 a reconciliação cruzada entre gateways e wallet interna:
+
+68. Busca todas as transações Asaas das últimas 24h via API
+
+69. Busca todas as transações Stripe das últimas 24h via API
+
+70. Compara com tabela payments local
+
+71. Identifica discrepâncias (pagamento no gateway sem registro local, ou inverso)
+
+72. Gera alerta Telegram se encontrar discrepância
+
+73. Salva relatório consolidado em S3/R2 para auditoria
+
+11.12 Pontos de atenção na integração
+
+11.12.1 Asaas
+
+-   Webhook retry tem intervalo errático: implementar idempotência por event_id
+
+-   Status possíveis: PENDING, RECEIVED, CONFIRMED, OVERDUE, REFUNDED, RECEIVED_IN_CASH (tratar todos)
+
+-   Split em valor fixo (centavos) é mais seguro que percentual
+
+-   Subconta tem limite no plano padrão; planejar caminho de upgrade
+
+11.12.2 Stripe
+
+-   Webhook validação obrigatória via signature HMAC
+
+-   Express precisa de express.raw() na rota do webhook, não express.json()
+
+-   PaymentIntents é o padrão atual, não usar Charges API
+
+-   Conta Stripe brasileira tem features limitadas: Stripe Tax e alguns Payment Methods não funcionam
+
+-   3D Secure obrigatório em cartões europeus (SCA)
+
+-   Payout para Brasil tem D+2 mínimo (vs D+0 do Asaas via PIX)
+
+-   Chargeback window de até 120 dias em cartão de crédito
+
+12\. Reputação, Antifraude e Confiança
+
+12.1 Sistema de badges e reputação
+
+Reputação é codificada no app com badges visíveis. Confiança comunitária vira mecanismo formal.
+
+  ------------------------------- -------------------------------------------------- ------------------------------------------------
+  **Badge**                       **Critério**                                       **Benefício**
+
+  Local                           Entregador morador da ilha há 3+ anos (validado)   Match preferencial com clientes turistas
+
+  Confiança                       50+ entregas concluídas sem disputa procedente     Hold de saque reduzido, prioridade no matching
+
+  Top Capitão                     100+ entregas + rating médio acima de 4.7          Selo visual, banner home, bônus mensal
+
+  Verificado (estabelecimento)    Cadastro completo + 30 dias de operação            Selo no card do estabelecimento
+
+  Recomendado (estabelecimento)   Rating 4.5+ + baixa taxa de cancelamento           Posição prioritária na categoria
+  ------------------------------- -------------------------------------------------- ------------------------------------------------
+
+12.2 Antifraude pragmático
+
+Em volume baixo (MVP), fraude é administrável com regras simples e atenção humana. Mecanismos no MVP:
+
+12.2.1 KYC robusto
+
+-   CPF + nome validados contra Receita Federal
+
+-   Selfie obrigatória + biometria com documento
+
+-   Comprovante de residência da ilha
+
+-   Validação manual presencial (sócio operacional nos primeiros 30 dias)
+
+-   Bloqueio de menores de 18 anos
+
+12.2.2 Device fingerprinting
+
+Cada dispositivo gera fingerprint único. Regras:
+
+-   Mesmo fingerprint em mais de 3 contas em 24h → flag
+
+-   Fingerprint conhecido de conta bloqueada → bloqueio automático
+
+-   Biblioteca: FingerprintJS open source
+
+12.2.3 Velocity checks
+
+  --------------------------------------- ----------------------- -----------------------
+  **Evento**                              **Threshold**           **Ação**
+
+  Pedidos do mesmo cliente em 1h          mais de 5               Alerta para revisão
+
+  Cancelamentos do mesmo cliente em 24h   mais de 3               Bloqueio temporário
+
+  Disputas do mesmo cliente em 30 dias    mais de 2               Revisão manual
+
+  Cadastros do mesmo IP em 24h            mais de 5               CAPTCHA
+
+  Saques de entregador em 24h             mais de 3               Bloqueio para revisão
+  --------------------------------------- ----------------------- -----------------------
+
+12.2.4 Score de risco por pedido
+
+No MVP, score simples:
+
+score = 0
+
++= 10 se cliente novo (menos de 3 pedidos)
+
++= 15 se valor acima de R\$ 200
+
++= 20 se endereço fora do padrão da conta
+
++= 30 se fingerprint suspeito
+
++= 10 se horário atípico (3h-6h)
+
+Faixas: 0-30 normal, 31-60 aguardar pagamento, 61-80 revisão manual, 81+ bloqueio.
+
+12.3 Confirmação de entrega múltipla
+
+Três camadas de confirmação, na ordem:
+
+74. Código de 4 dígitos exibido no app do cliente, repassado ao entregador (padrão preferido)
+
+75. Foto da entrega na porta com geolocalização e timestamp (se cliente ausente)
+
+76. Confirmação por aproximação GPS + push (fallback)
+
+**Princípio orientador**
+
+No MVP, falso negativo é pior que falso positivo. Prefira bloquear preventivamente e liberar manualmente do que permitir e descobrir depois. Volume baixo dá tempo para análise humana --- aproveite enquanto dura.
+
+**PARTE III**
+
+**Modelo de Negócio**
+
+*Como o LEVÔ ganha dinheiro*
+
+13\. B2B Pousadas --- Track Paralelo
+
+O canal B2B com pousadas é potencialmente o maior diferencial competitivo do LEVÔ. Resolve uma dor real e diária das pousadas, gera receita previsível para a plataforma, e cria moat competitivo que concorrentes levam meses para replicar.
+
+13.1 A dor da pousada hoje
+
+Gerentes de pousada recebem diariamente pedidos de hóspedes que extrapolam o serviço de hospedagem padrão:
+
+-   Comprar protetor solar à noite
+
+-   Buscar almoço no quarto
+
+-   Conseguir remédio da farmácia
+
+-   Pegar cerveja gelada no mercado
+
+Hoje pousada tem 3 opções, todas ruins:
+
+77. Recusa --- hóspede irrita, review ruim no Booking
+
+78. Faz manualmente --- perde funcionário, perde dinheiro
+
+79. Indica WhatsApp informal --- se der ruim, culpa volta para ela
+
+13.2 O que o LEVÔ B2B resolve
+
+-   **Para a pousada:** Serviço de concierge automatizado, sem perder funcionário, com margem opcional
+
+-   **Para o hóspede:** Experiência tudo no quarto, paga junto com a estadia, sem mexer em PIX
+
+-   **Para a plataforma:** Receita previsível, B2B fideliza muito mais que B2C, volume concentrado
+
+13.3 Modelo de cobrança simplificado
+
+Decisão estruturante: zero mensalidade para pousadas. Plataforma ganha apenas em transação. Modelo único:
+
+-   Pousada se cadastra grátis
+
+-   Recebe QR Code para colocar nos quartos
+
+-   Recebe painel básico de pedidos do mês
+
+-   Recebe faturamento mensal consolidado (boleto ou PIX)
+
+-   Markup próprio livre (mercado regula com transparência)
+
+Plataforma ganha por pedido B2B:
+
+-   R\$ 2 fixo de fee operacional B2B
+
+-   As mesmas fontes do B2C (taxa serviço, markup 5% freeform, comissão verificados, take rate frete)
+
+Total por pedido B2B: R\$ 6-8 de receita (vs R\$ 4-5 do B2C normal).
+
+13.4 Fluxo operacional do B2B
+
+Decisão estruturante: o hóspede não tem um app dedicado. Usa o mesmo app Cliente que qualquer turista, identificado pelo QR como hóspede da pousada X no quarto Y. Isso simplifica manutenção, garante consistência de marca e permite que melhorias no app Cliente beneficiem hóspedes automaticamente.
+
+80. Hóspede escaneia QR Code no quarto
+
+81. App Cliente abre já identificado com a pousada e número do quarto
+
+82. Hóspede faz pedido (verificado ou freeform, igual a qualquer cliente)
+
+83. Checkout especial B2B --- cobrança vai para a conta da pousada, não para o hóspede
+
+84. Entrega normal na recepção ou direto no quarto
+
+85. Pousada adiciona ao folio do hóspede (com markup próprio se quiser)
+
+86. Hóspede paga no checkout da pousada, como qualquer extra de hospedagem
+
+87. Plataforma fatura mensalmente a pousada (boleto ou PIX consolidado)
+
+App Pousada (separado) é exclusivo do gestor da pousada --- não do hóspede. Ele gerencia configurações, pedidos ativos, faturamento mensal e o painel de aprovações de cap diário.
+
+13.5 Markup transparente da pousada
+
+Pousada define markup livremente (pode ser 0%, 20%, 50%). Mas no checkout do hóspede, sempre aparece separado:
+
+Pedido: R\$ 30 + Taxa: R\$ 3 + Frete: R\$ 7 = R\$ 40 (LEVÔ)
+
+Markup da pousada (20%): R\$ 8
+
+Total no seu checkout: R\$ 48
+
+Quando markup ultrapassa 40%, app exibe alerta visual: markup elevado. Pousada continua livre, hóspede fica informado, mercado regula com informação simétrica. Reviews da pousada podem comentar o markup, e isso vira nota visível no perfil.
+
+13.6 Impacto financeiro estimado
+
+  ----------------- --------------------- --------------------------- ------------------------
+  **Cenário**       **Pousadas ativas**   **Pedidos/mês total B2B**   **Receita mensal B2B**
+
+  Conservador       20                    600                         R\$ 4.200
+
+  Realista          40                    1.500                       R\$ 10.500
+
+  Otimista          60                    3.000                       R\$ 21.000
+  ----------------- --------------------- --------------------------- ------------------------
+
+13.7 Por que B2B é estratégico, não tático
+
+-   **Resolve o cold start.** Cada pousada parceira traz 50-200 hóspedes por mês para o app. Em vez de caçar cliente a cliente, pousada faz a aquisição.
+
+-   **Vira moat.** Quando o LEVÔ tem 30 pousadas com QR Code afixado no quarto, qualquer concorrente leva 6-12 meses para replicar.
+
+-   **Receita para baixa temporada.** B2B cai menos que B2C em maio-junho. Colchão de caixa.
+
+13.8 Arquitetura de segurança B2B
+
+QR Codes B2B são afixados fisicamente nos quartos das pousadas --- adesivos plastificados, cartões no welcome book, placas próximas à TV. Isso significa que o QR é estritamente estático: aponta para URL fixa do tipo levo.com.br/q/abc123, onde abc123 é o identificador permanente do quarto. O QR físico nunca é regenerado. A segurança não pode depender da rotação do QR --- vem de gerenciamento de sessão no servidor após o escaneamento.
+
+Defesa em profundidade: cinco camadas que protegem a pousada sem adicionar fricção significativa para o hóspede legítimo.
+
+13.8.1 Camada 1 --- Sessão implícita por primeiro pedido
+
+O QR físico permanece estático. A inteligência fica na sessão que ele inicia:
+
+88. Hóspede escaneia QR físico do quarto. Browser abre URL com identificador do quarto.
+
+89. Backend identifica o quarto e verifica se há sessão ativa para esse quarto.
+
+90. Se não há sessão ativa: app carrega normalmente, hóspede faz o primeiro pedido.
+
+91. No momento do primeiro pedido, sessão é criada vinculando: quarto + device fingerprint + telefone (opcional) + timestamp.
+
+92. Sessão tem validade configurável pela pousada (default 7 dias, alinhado com estadia média turística).
+
+93. Durante a sessão ativa, hóspede pede sem nova confirmação. Outros devices que escaneiem o mesmo QR no mesmo período passam pela Camada 3.
+
+94. Sessão expira automaticamente após o período. Próximo escaneamento cria nova sessão (potencialmente para novo hóspede).
+
+95. Recepção pode forçar encerramento a qualquer momento via botão Liberar quarto no painel.
+
+13.8.2 Camada 2 --- Cap diário de valor por quarto
+
+Pousada configura limite diário (default R\$ 200/noite). Pedidos abaixo do cap fluem normalmente. Pedidos acima disparam fluxo de confirmação:
+
+-   App do hóspede mostra: este pedido ultrapassa o limite do seu quarto. A recepção vai confirmar.
+
+-   Painel da pousada recebe notificação de aprovação com timeout de 5 minutos.
+
+-   Recepção aprova ou rejeita.
+
+-   Se não responder em 5 minutos, sistema cancela e reembolsa automaticamente.
+
+13.8.3 Camada 3 --- Device fingerprint
+
+Primeiro device a pedir no quarto vira device principal da sessão. Pedidos subsequentes pelo mesmo device durante a sessão fluem direto. Pedidos por device diferente passam por confirmação leve:
+
+-   Push para o device principal da sessão: novo pedido sendo feito do seu quarto. Foi você?
+
+-   Push para a recepção: novo device no quarto X. Confirmar?
+
+-   Se nenhuma resposta em 3 minutos, pedido é cancelado.
+
+Implementação via FingerprintJS open source. Detecta canvas fingerprint, WebGL, fonts, screen, audio context. Single line de integração no frontend.
+
+13.8.4 Camada 4 --- Cancelamento expresso
+
+Painel do gestor tem botão cancelar e bloquear em qualquer pedido ativo. Se hóspede passado conseguir furar as camadas anteriores, recepção cancela em 1 clique:
+
+-   Pedido vai para CANCELED_BY_LODGING
+
+-   Device fingerprint vinculado ao pedido vai para blocklist do quarto
+
+-   Reembolso automático absorvido pelo fundo de garantia
+
+-   Recepção pode opcionalmente encerrar sessão do quarto na mesma ação
+
+13.8.5 Camada 5 --- Trilha de auditoria
+
+Todo pedido B2B fica visível por 30 dias na lista da pousada:
+
+-   Painel mostra pedidos por quarto + status + valor + horário
+
+-   Gestor pode contestar qualquer pedido nesse período
+
+-   Disputa procedente: reembolso da pousada via fundo de garantia (1.5% do GMV)
+
+-   Cobertura amplia em 30 dias adicionais para contestações de cartão (Stripe chargeback window)
+
+13.8.6 Workflow recomendado para a pousada
+
+Recepção tem dois botões principais no painel (além dos detalhes):
+
+-   **Liberar quarto:** Marca o check-out do hóspede no LEVÔ. Encerra sessão ativa. Próximo escaneamento gera sessão nova. Recomendado fazer junto com o check-out tradicional da pousada.
+
+-   **Bloquear:** Cancela pedido em andamento e adiciona device à blocklist do quarto. Usar em casos suspeitos.
+
+Em V1.1, integração via webhook com PMS (Property Management Systems) populares (Stays, HotSoft, Cloudbeds) automatiza o Liberar quarto no check-out tradicional. Pousada sem PMS continua usando o botão manual.
+
+13.8.7 Análise de risco residual
+
+Cenário pessimista: hóspede passado retorna dentro da janela de 7 dias antes da recepção encerrar a sessão, com device anônimo (cleared cookies, modo privado). Camadas que ainda protegem:
+
+-   Camada 3: device fingerprint diferente do principal dispara confirmação
+
+-   Camada 2: cap diário limita valor da fraude
+
+-   Camada 4: recepção pode cancelar quando suspeitar
+
+-   Camada 5: fundo de garantia cobre quando passa
+
+Estimativa de perda máxima por pousada em cenário extremo: R\$ 50-100/mês. Comparado com receita mensal B2B média de R\$ 200-500/pousada, é absorvível. Comparado com a perda de conversão que OTP causaria (estimada em 15-30%), o trade-off é amplamente favorável.
+
+14\. Modelo Financeiro Completo
+
+14.1 As 8 fontes de receita
+
+O modelo de monetização do LEVÔ é deliberadamente pulverizado. Take rate efetivo de 16-18% sobre GMV, mas nenhuma fonte individual passa de 35% da receita total.
+
+  ----------------- -------------------------- ------------------------------- ------------------------
+  **\#**            **Fonte**                  **Valor**                       **% receita estimada**
+
+  1                 Taxa de serviço cliente    R\$ 3 fixo por pedido           27%
+
+  2                 Comissão verificados B2C   9% a 7% conforme volume         20%
+
+  3                 Markup freeform            5% sobre valor estimado         13%
+
+  4                 Take rate sobre frete      15% do frete do entregador      11%
+
+  5                 Comissão verificados B2B   9% a 7% conforme volume         9%
+
+  6                 Fee fixo B2B               R\$ 2 por pedido de pousada     8%
+
+  7                 Boost de visibilidade      R\$ 79 a R\$ 199/mês            5%
+
+  8                 Surge dinâmico (15%)       Variável conforme demanda       4%
+
+  9                 Float financeiro           Rendimento sobre saldo retido   1%
+
+  10                Ads de turismo (V1.1)      CPM/CPC ou pacote mensal        2% V1.1
+  ----------------- -------------------------- ------------------------------- ------------------------
+
+14.2 Travas e proteções
+
+-   **Taxa mínima de pedido:** R\$ 2 mínimo quando markup natural seria menor. Evita pedidos não-lucrativos.
+
+-   **Frete mínimo:** R\$ 8 base em qualquer pedido, mesmo pequeno. Protege margem do entregador.
+
+-   **Fundo de garantia:** 1.5% do GMV reservado para reembolsos e ajustes excepcionais.
+
+-   **Comissão escalonada:** 9% até R\$ 5k/mês, 8% até R\$ 15k, 7% acima. Incentiva crescimento.
+
+-   **Surge balanceado:** 85% pro entregador, 15% pra plataforma. Garante oferta em pico sem matar margem.
+
+-   **Markup pousada com alerta:** Livre, mas transparente. Alerta visual acima de 40%.
+
+14.3 Modelo fiscal --- serviço de compra delegada
+
+Decisão estruturante: o LEVÔ atua como intermediadora de compras com entrega, não como marketplace puro. Isso simplifica a tributação:
+
+  ----------------------------------- --------------------------------------- -----------------------------------
+  **Receita**                         **Natureza**                            **Tributação**
+
+  Taxa de serviço cliente             Receita de serviço                      PIS, COFINS, ISS Angra (5%), IRPJ
+
+  Markup freeform                     Receita de serviço de compra delegada   PIS, COFINS, ISS Angra (5%), IRPJ
+
+  Comissão estabelecimento            Receita de intermediação                PIS, COFINS, ISS Angra (5%), IRPJ
+
+  Fee B2B pousada                     Receita de serviço                      PIS, COFINS, ISS Angra (5%), IRPJ
+
+  Take rate frete                     Receita operacional                     PIS, COFINS, ISS Angra (5%), IRPJ
+
+  Surge fee                           Receita operacional                     Igual ao take rate frete
+
+  Boost                               Receita de publicidade                  PIS, COFINS, ISS Angra, IRPJ
+
+  Repasse a entregador (frete)        Não é receita, é repasse                Não tributa
+
+  Repasse a estabelecimento (itens)   Não é receita, é repasse                Não tributa
+  ----------------------------------- --------------------------------------- -----------------------------------
+
+Plataforma emite NFS-e mensal consolidada para cada cliente recorrente (pousadas, estabelecimentos com boost). Hóspedes B2C que pedirem nota recebem NFS-e individual via solicitação no app.
+
+14.4 Cenários financeiros --- ano 1
+
+14.4.1 Cenário pessimista
+
+  ------------------------------------ -----------------------------------
+  **Indicador**                        **Valor**
+
+  Pedidos médios por dia (B2C + B2B)   60
+
+  Ticket médio B2C                     R\$ 55
+
+  Ticket médio B2B                     R\$ 75
+
+  GMV mensal consolidado               R\$ 110.000
+
+  Take rate efetivo                    13%
+
+  Receita mensal                       R\$ 14.300
+
+  Receita anual                        R\$ 171.600
+  ------------------------------------ -----------------------------------
+
+14.4.2 Cenário realista
+
+  ----------------------------------- -----------------------------------
+  **Indicador**                       **Valor**
+
+  Pedidos médios por dia              150
+
+  Ticket médio B2C                    R\$ 65
+
+  Ticket médio B2B                    R\$ 80
+
+  GMV mensal consolidado              R\$ 280.000
+
+  Take rate efetivo                   16%
+
+  Receita mensal                      R\$ 44.800
+
+  Receita anual                       R\$ 537.600
+  ----------------------------------- -----------------------------------
+
+14.4.3 Cenário otimista
+
+  ----------------------------------- -----------------------------------
+  **Indicador**                       **Valor**
+
+  Pedidos médios por dia              280
+
+  Ticket médio B2C                    R\$ 72
+
+  Ticket médio B2B                    R\$ 85
+
+  GMV mensal consolidado              R\$ 580.000
+
+  Take rate efetivo                   18%
+
+  Receita mensal                      R\$ 104.400
+
+  Receita anual                       R\$ 1.252.800
+  ----------------------------------- -----------------------------------
+
+14.5 Estrutura de custos
+
+  --------------------------- ----------------------------- -----------------------------
+  **Item**                    **Custo mensal MVP**          **Comentário**
+
+  Vercel + Supabase + Redis   R\$ 600                       Infra inicial
+
+  Mapbox                      R\$ 200                       Free tier cobre quase tudo
+
+  Asaas (taxas PIX)           1.99% sobre transações        Variável
+
+  Resend (e-mail)             R\$ 100                       Free tier no início
+
+  WhatsApp Business API       R\$ 200                       Z-API
+
+  SMS (OTP)                   R\$ 0,12 por SMS              Variável
+
+  Cloudflare R2 (storage)     R\$ 50                        Fotos de nota fiscal
+
+  Domínio + DNS               R\$ 50                        Diluído anual
+
+  Sócio operacional local     Equity (não custo de caixa)   0 caixa, 33% empresa
+
+  Suporte humano adicional    R\$ 800                       Half-time conforme volume
+
+  Marketing local             R\$ 500                       Material gráfico, eventos
+
+  Total fixo aproximado       R\$ 2.500                     Sem variáveis por transação
+  --------------------------- ----------------------------- -----------------------------
+
+14.6 Ponto de equilíbrio
+
+Custos fixos de R\$ 2.500 + custos variáveis aproximadamente 3% sobre GMV (Asaas + SMS + WhatsApp). Ponto de equilíbrio: GMV mensal de aproximadamente R\$ 25.000, cerca de 18-20 pedidos por dia ao ticket médio de R\$ 65.
+
+Este patamar deve ser atingido entre o segundo e quarto mês de operação no cenário realista. B2B acelera porque tem ticket médio maior e adoção concentrada via pousadas.
+
+15\. Autenticação e Identidade do Usuário
+
+A arquitetura de autenticação do LEVÔ é desenhada com três objetivos: minimizar custo operacional, maximizar conversão (especialmente turistas internacionais) e preservar privacidade do cliente sem perder anti-fraude.
+
+15.1 Arquitetura em duas etapas
+
+Decisão estruturante: o cliente passa por duas etapas distintas de validação, separadas temporalmente, com objetivos diferentes.
+
+15.1.1 Etapa 1 --- Cadastro (entrada no app)
+
+No primeiro acesso, o cliente cria conta com:
+
+-   Email (obrigatório, validado por código de 6 dígitos enviado por email)
+
+-   Senha (mínimo 8 caracteres, sem requisitos complexos para reduzir fricção)
+
+-   Nome completo
+
+A confirmação por email é gratuita via Resend (3.000 emails/mês no plano free, R\$ 0,001 por email acima disso). Em escala realista de 4.300 cadastros ano 1, custo total inferior a R\$ 5.
+
+Não há social login (Google, Apple) no MVP. Decisão consciente para simplicidade: menos integrações para configurar, menos pontos de falha, menos fluxos de UX para testar. Avaliar reintrodução em V1.1 baseado em taxa de abandono observada.
+
+15.1.2 Etapa 2 --- Validação de telefone (primeiro pedido)
+
+O telefone é obrigatório, mas só validado quando o cliente vai fazer o primeiro pedido. Antes disso, pode navegar livremente.
+
+-   Bloqueia o checkout até o telefone ser validado
+
+-   Validação via OTP por WhatsApp (preferencial) ou SMS (fallback se WhatsApp falhar)
+
+-   WhatsApp OTP custa cerca de R\$ 0,15 por validação (Z-API ou Twilio Verify)
+
+-   Telefone validado fica permanente no perfil
+
+-   Trocas de telefone exigem nova validação
+
+**Justificativa econômica**
+
+Em cenário realista (4.300 cadastros, 60% conversão para primeiro pedido = 2.580 validações), custo anual fica em torno de R\$ 700. Comparado com SMS no cadastro (R\$ 3.350 ano 1), economia de aproximadamente 79% sem perder funcionalidade ou segurança.
+
+15.2 Privacidade do telefone --- princípio do canal único
+
+Decisão crítica: o telefone do cliente é armazenado mas NUNCA fica visível para entregadores ou estabelecimentos. Toda comunicação cliente-entregador acontece exclusivamente via chat in-app (capítulos 4.5, 7.3, 7.7 e 7.8).
+
+15.2.1 Quem tem acesso ao telefone do cliente
+
+  --------------------------------- ------------------------ ---------------------------------------
+  **Ator**                          **Acesso ao telefone**   **Justificativa**
+
+  Cliente (dono dos dados)          Total                    Pode editar, validar, recuperar conta
+
+  Sistema (validação/anti-fraude)   Total                    OTP, velocity checks, blocklist
+
+  Suporte LEVÔ (operação)           Sob protocolo            Emergência crítica, registro em log
+
+  Entregador                        Nenhum                   Comunicação é via chat in-app
+
+  Estabelecimento                   Nenhum                   Comunicação é via chat in-app
+
+  Pousada B2B                       Nenhum                   Comunicação interna pela recepção
+  --------------------------------- ------------------------ ---------------------------------------
+
+15.2.2 O que o entregador vê no pedido
+
+Para fazer a entrega, o entregador recebe:
+
+-   Nome (primeiro nome) do cliente
+
+-   Endereço de entrega (texto livre + GPS)
+
+-   Código de confirmação de 4 dígitos
+
+-   Acesso ao chat in-app com o cliente
+
+-   Foto da fachada (se cadastrada no POI)
+
+O telefone é completamente invisível. Em caso de emergência (cliente não atende no chat, endereço impossível de localizar), o entregador aciona o suporte LEVÔ via WhatsApp da operação, que pode entrar em contato com o cliente sob protocolo.
+
+15.2.3 Justificativas do princípio
+
+-   Privacidade do cliente: turistas e moradores não querem números espalhados na rede de entregadores
+
+-   Auditabilidade: tudo que aconteceu na entrega está no chat in-app, registro permanente
+
+-   Anti-assédio: previne contato fora do app, especialmente importante para clientes femininas
+
+-   LGPD: minimização de exposição de dados pessoais
+
+-   Conformidade trabalhista: reforça que entregador não tem relação direta com cliente fora da plataforma
+
+15.3 Política de senhas e segurança
+
+-   Mínimo 8 caracteres, sem requisitos complexos (sem exigir maiúscula+número+símbolo)
+
+-   Armazenamento com bcrypt (cost factor 12)
+
+-   Rate limit de 5 tentativas por 15 minutos
+
+-   CAPTCHA após 3 tentativas falhas
+
+-   Recuperação de senha por link único enviado por email, validade 1 hora
+
+-   Notificação de login em novo dispositivo (email + push se disponível)
+
+-   Sessão JWT com refresh token (15 min access, 30 dias refresh)
+
+-   Logout automático após 30 dias sem atividade
+
+15.4 Custos consolidados de autenticação
+
+  ----------------------------------- --------------------------- ----------------------------- -----------------
+  **Item**                            **Volume estimado ano 1**   **Custo unitário**            **Total ano 1**
+
+  Confirmação email (cadastro)        4.300                       R\$ 0,001                     R\$ 4,30
+
+  WhatsApp OTP (primeiro pedido)      2.580                       R\$ 0,15                      R\$ 387
+
+  SMS fallback (5% dos casos)         129                         R\$ 0,12 BR / R\$ 1,80 intl   R\$ 100-200
+
+  Recuperação de senha                \~600                       R\$ 0,001                     R\$ 0,60
+
+  Notificações de login novo device   \~2.000                     R\$ 0,001                     R\$ 2
+
+  Total estimado                                                                                R\$ 500-700/ano
+  ----------------------------------- --------------------------- ----------------------------- -----------------
+
+Custo total de autenticação representa menos de 0,15% do GMV anual estimado, totalmente absorvível pela margem operacional.
+
+16\. Compliance --- LGPD, Fiscal e Trabalhista
+
+16.1 LGPD
+
+LGPD em delivery é território minado. Implementação mínima no MVP:
+
+16.1.1 Bases legais aplicadas
+
+  ----------------------------------- ----------------------------------------------------------------
+  **Tratamento**                      **Base legal**
+
+  Cadastro e operação do pedido       Execução de contrato (Art. 7º, V)
+
+  Localização do entregador           Execução de contrato + consentimento expresso
+
+  Marketing (push, e-mail)            Consentimento (Art. 7º, I)
+
+  KYC (CPF, selfie)                   Cumprimento de obrigação legal e antifraude (Art. 7º, II e IX)
+
+  Histórico financeiro                Obrigação legal (CVM, fisco)
+
+  Foto da nota fiscal                 Execução de contrato + antifraude
+  ----------------------------------- ----------------------------------------------------------------
+
+16.1.2 Direitos do titular
+
+Implementar no app, em seção Privacidade do perfil:
+
+-   Acesso aos dados (export em JSON e PDF)
+
+-   Correção de dados
+
+-   Eliminação via anonimização (preserva integridade financeira)
+
+-   Portabilidade
+
+-   Revogação de consentimento granular
+
+16.1.3 Anonimização (não exclusão)
+
+Pedidos não podem ser deletados (obrigação fiscal de 5 anos). Anonimização preserva auditoria:
+
+UPDATE users SET
+
+name = \'Usuário Anonimizado\',
+
+phone = NULL,
+
+cpf = sha256(cpf)
+
+WHERE id = \$1;
+
+16.2 Compliance fiscal
+
+Estrutura tributária da plataforma: serviço de compra delegada (modelo A definido em decisão estruturante). Implicações:
+
+-   Plataforma é intermediadora, não vendedora
+
+-   Emite NFS-e do serviço (taxa + markup + comissão + boost)
+
+-   Repasses a estabelecimento/entregador não tributam pela plataforma
+
+-   Cliente recebe NFS-e do serviço se solicitar
+
+Estabelecimentos verificados emitem NFC-e ao consumidor pela venda dos itens (responsabilidade fiscal própria do estabelecimento). Em freeform, estabelecimento vende para o entregador como cliente comum, sem ciência da plataforma.
+
+16.3 Compliance trabalhista --- relação com entregador
+
+Posicionamento conservador para mitigar risco da uberização (em discussão STF/TST):
+
+-   Entregador cadastrado como autônomo ou MEI
+
+-   Contrato de prestação de serviços (não trabalho)
+
+-   Plataforma não controla jornada (toggle reforça isso)
+
+-   Plataforma não exige exclusividade
+
+-   Plataforma não impõe metas obrigatórias (apenas incentivos opcionais)
+
+-   Pagamento por entrega realizada (não por hora)
+
+-   Recolhimento de tributos é responsabilidade do entregador
+
+16.4 Alvarás e licenças locais
+
+-   **Da plataforma:** Inscrição municipal em Angra dos Reis para NFS-e. Alvará de funcionamento se houver escritório físico.
+
+-   **Dos estabelecimentos verificados:** Alvará da prefeitura, licença sanitária para alimentos, alvará específico para alcoólicos. Plataforma verifica no cadastro.
+
+17\. Governança e Sociedade
+
+17.1 Estrutura societária
+
+O LEVÔ opera com três sócios igualitários (33,33% cada). Esta seção registra a decisão e suas implicações, sem recomendar mudanças que o time decida não adotar.
+
+  -------------------------- ----------------------- -----------------------
+  **Sócio**                  **Participação**        **Função sugerida**
+
+  Erick Russo (Sócio A)      33.33%                  CTO + Produto
+
+  Sócio B (1 mora na ilha)   33.33%                  COO + Operação local
+
+  Sócio C                    33.33%                  CFO + Comercial
+  -------------------------- ----------------------- -----------------------
+
+17.2 Divisão de papéis e veto
+
+Para evitar travamentos comuns em sociedades igualitárias, recomenda-se que cada sócio tenha autoridade exclusiva em sua área:
+
+-   **Sócio A (Erick) --- CTO/Produto:** Decide sozinho stack, arquitetura, deploys, features técnicas. Veto sobre decisões técnicas que comprometem qualidade.
+
+-   **Sócio B --- COO/Operação:** Decide sozinho aprovação de entregadores, suspensões, política operacional do dia a dia. Veto sobre decisões operacionais críticas.
+
+-   **Sócio C --- CFO/Comercial:** Decide sozinho política de preços, negociações comerciais, fluxo de caixa. Veto sobre decisões financeiras críticas.
+
+Decisões conjuntas (precisam de 2 dos 3): contratação de funcionários, investimento acima de R\$ 5.000, pivote de modelo, aceitar investidor, vender empresa.
+
+17.3 CNPJ e estrutura legal
+
+Decisão pendente entre as opções:
+
+-   **Opção A --- Operar via Rick Berberian Produções:** Mais rápido, sem custo de abertura, mas mistura sócios em todos os projetos do Erick.
+
+-   **Opção B --- Abrir CNPJ novo (recomendado):** Separação clara, blindagem de outros projetos, cap table próprio. Custo R\$ 1.000-1.500 + R\$ 500/mês contador.
+
+Recomendação: Opção B. Sugestão de razão social: LEVÔ Serviços Tecnológicos LTDA. CNAE principal sugerido: 62.01-5/01 (desenvolvimento de software sob encomenda).
+
+17.4 Considerações futuras
+
+Esta seção registra recomendações para amadurecimento da governança ao longo do tempo. Não são travas, são lembretes.
+
+**Acordo de sócios formalizado**
+
+Recomenda-se que os sócios elaborem e assinem acordo parassocial antes do MVP entrar em produção. O acordo deve cobrer pelo menos: papéis e responsabilidades, mecanismos de desempate, vesting (proteção contra saída prematura), cláusulas de saída e tag/drag-along. Sociedades igualitárias têm taxa de quebra alta sem esses mecanismos.
+
+**Reuniões formais e ata**
+
+Reuniões semanais de operação (1h), mensais de estratégia (3h) e trimestrais de revisão (dia inteiro) com ata escrita. Isso evita o problema clássico do mas a gente combinou outra coisa daqui um ano.
+
+**Vesting recomendado**
+
+Mesmo dividindo 33/33/33 hoje, a participação só vira realmente do sócio gradualmente: cliff de 1 ano, vesting de 4 anos. Saída antes do cliff = perde tudo. Protege todos os sócios contra deserções.
+
+18\. Operações e Suporte ao Cliente
+
+18.1 SLAs operacionais
+
+  --------------------------------------------- --------------------------- --------------------------------------
+  **Métrica**                                   **Meta**                    **Alarme aciona**
+
+  Aceite do estabelecimento                     menor que 3 min (mediana)   p95 maior que 5 min
+
+  Tempo até COURIER_ASSIGNED                    menor que 3 min             p95 maior que 6 min
+
+  Taxa de pedidos sem entregador                menor que 2%                Acima de 4%
+
+  Tempo total do pedido                         menor que 50 min            Mediana acima de 60 min
+
+  Taxa de cancelamento                          menor que 5%                Acima de 8%
+
+  Taxa de disputas                              menor que 3%                Acima de 5%
+
+  Tempo de resposta do suporte (pedido ativo)   menor que 5 min             Tempo médio maior que 10 min
+
+  Uptime do app                                 maior que 99.5%             Qualquer interrupção maior que 5 min
+  --------------------------------------------- --------------------------- --------------------------------------
+
+18.2 Estrutura de suporte
+
+Três níveis com escalonamento claro:
+
+-   **Nível 1 --- Atendente:** Resolve 80% dos casos (atrasos, reembolsos simples, dúvidas). Ferramenta: backoffice 360. Ações pré-aprovadas: reembolso até R\$ 50, crédito até R\$ 30.
+
+-   **Nível 2 --- Supervisor (Sócio B ou C):** Casos com reembolso acima de R\$ 50, disputas, comportamentos inadequados.
+
+-   **Nível 3 --- Sócio CTO (Erick):** Casos legais, fraude confirmada, problemas sistêmicos.
+
+18.3 Canais de suporte
+
+-   Chat in-app durante pedido ativo (canal primário, SLA 5 min)
+
+-   Central de ajuda no app (FAQs + abertura de chamados)
+
+-   WhatsApp da operação (número único, emergências)
+
+-   E-mail suporte@levo.com.br (chamados não-urgentes)
+
+18.4 Dashboard operacional em tempo real
+
+Sempre aberto pela operação, atualizado a cada 30 segundos:
+
+-   Pedidos ativos por estado
+
+-   Entregadores online vs em entrega
+
+-   Mapa de calor de pedidos
+
+-   Estabelecimentos com tempo de aceite acima do SLA
+
+-   Surge ativo por zona
+
+-   Receita do dia (running total)
+
+-   Alertas ativos
+
+18.5 Alertas críticos (Telegram para CTO + operação)
+
+-   Pedido em qualquer estado por mais de 2x o tempo esperado
+
+-   Taxa de erro da API acima de 1%
+
+-   Webhook Asaas com falha
+
+-   Fila de jobs com mais de 100 itens pendentes
+
+-   Saque solicitado acima de R\$ 1.000
+
+-   Conta nova criando mais de 5 pedidos em 1h
+
+19\. Pricing Dinâmico --- Surge
+
+Pricing fixo destrói marketplace em três cenários: alta temporada, chuva forte, horários de pico. Surge dinâmico é fundamental.
+
+19.1 Multiplicador de surge
+
+surge = max(time, weather, demand_supply, season)
+
+Limitado a teto de 2.5x no MVP.
+
+19.2 Componentes do surge
+
+19.2.1 time_multiplier (hora do dia)
+
+  ----------------------------------- -----------------------------------
+  **Faixa horária**                   **Multiplicador**
+
+  00:00 - 11:00                       1.0
+
+  11:00 - 12:00                       1.2
+
+  12:00 - 14:30                       1.4
+
+  14:30 - 18:30                       1.0
+
+  18:30 - 19:30                       1.2
+
+  19:30 - 22:30                       1.5
+
+  22:30 - 00:00                       1.3
+  ----------------------------------- -----------------------------------
+
+19.2.2 weather_multiplier
+
+Integração com OpenWeatherMap. Verificado a cada 15 minutos.
+
+  ----------------------------------- -----------------------------------
+  **Condição**                        **Multiplicador**
+
+  Sol / nublado leve                  1.0
+
+  Chuva leve                          1.2
+
+  Chuva forte                         1.5
+
+  Chuva forte + vento                 1.8
+
+  Temporal                            Pausa de pedidos + comunicado
+  ----------------------------------- -----------------------------------
+
+19.2.3 demand_supply_multiplier
+
+Calculado a cada 5 minutos:
+
+ratio = pedidos_em_andamento / entregadores_online
+
+  ----------------------------------- -----------------------------------
+  **Ratio**                           **Multiplicador**
+
+  menor que 0.5                       0.9 (desconto, estimula pedido)
+
+  0.5 a 1.0                           1.0
+
+  1.0 a 2.0                           1.2
+
+  2.0 a 3.0                           1.5
+
+  maior que 3.0                       1.8 + push para entregadores
+  ----------------------------------- -----------------------------------
+
+19.2.4 season_multiplier
+
+  ------------------------------------------ -----------------------------------
+  **Período**                                **Multiplicador**
+
+  Baixa (mar-jun, ago-out)                   0.95
+
+  Média (nov, fev pós-carnaval)              1.0
+
+  Alta (jul, dez)                            1.2
+
+  Pico (réveillon, carnaval, semana santa)   1.5
+  ------------------------------------------ -----------------------------------
+
+19.3 Distribuição do surge
+
+Decisão estruturante: surge é principalmente incentivo ao entregador, não monetização da plataforma.
+
+  ----------------------------------- -----------------------------------------------
+  **Componente em surge**             **Destino do incremento**
+
+  Frete em surge                      85% entregador, 15% plataforma
+
+  Taxa de serviço em surge            100% plataforma (custo operacional adicional)
+
+  Comissão sobre itens                Não varia com surge
+  ----------------------------------- -----------------------------------------------
+
+A escolha de 15% para a plataforma (não 30%) reflete a decisão de priorizar fidelização do entregador. Em comunidade pequena, base reduzida, garantir oferta em pico é vital.
+
+19.4 Comunicação transparente
+
+App sempre mostra quando surge está ativo: tarifa dinâmica ativa 1.5x + ícone explicativo. Cliente decide entre pagar agora ou aguardar 30 minutos.
+
+19.5 Incentivos dinâmicos para entregador
+
+Quando demanda excede oferta, sistema age proativamente:
+
+-   Push para entregadores offline: demanda alta agora, bônus de R\$ X se ficar online nas próximas 2h
+
+-   Bônus de produtividade: a cada 5 entregas em janela de 2h, +R\$ 10
+
+-   Garantia de ganhos mínimos em pico: R\$ X/hora garantido se completar mínimo de 2 entregas
+
+20\. Roadmap Resumido
+
+Roadmap em alto nível, dividido em três horizontes. Versão detalhada com cronograma semanal será artefato separado.
+
+20.1 Horizonte 1 --- MVP (60-90 dias)
+
+Lançamento na Vila do Abraão com produto enxuto cobrindo os dois fluxos essenciais.
+
+  --------------------------- ----------------------- --------------------------------------------------------
+  **Marco**                   **Período**             **Objetivo**
+
+  Setup e descoberta          Semanas 1-2             Infra, design system + catálogo de 92 telas já pronto (ver Anexo A), entrevistas locais
+
+  Cadastros e auth            Semanas 3-4             Cliente, entregador, estabelecimento, painel
+
+  Fluxo verificado completo   Semanas 5-6             Catálogo, pedido, pagamento, entrega
+
+  Fluxo freeform completo     Semanas 7-8             Broadcasting, chat, buffer, reconciliação
+
+  Geolocalização e POI        Semana 9                Stack de 5 camadas funcional
+
+  Polimento e QA              Semana 10               Testes, ajustes, performance
+
+  Soft launch fechado         Semanas 11-12           50 clientes beta, 10 entregadores, 15 estabelecimentos
+
+  Lançamento público          Semana 13               Comunicação ampla, QR codes em pousadas
+  --------------------------- ----------------------- --------------------------------------------------------
+
+20.2 Horizonte 2 --- V1.1 (meses 4-6)
+
+-   Camada de descoberta turística --- passeios, escolas de mergulho, aluguel de equipamento
+
+-   App nativo (React Native + Expo SDK)
+
+-   KYC automatizado via Idwall ou Unico
+
+-   Cartão pré-pago da plataforma para entregadores (Caju/Flash)
+
+-   OCR de nota fiscal para validação automática
+
+-   Programa de fidelidade do cliente
+
+-   Ads de turismo com primeiros 3-5 anunciantes piloto
+
+-   Wi-Fi fingerprint para precisão indoor
+
+-   Multi-pousada --- uma conta de gestor administra múltiplas pousadas (grupos hoteleiros pequenos)
+
+-   Integração via webhook com PMS populares (Stays, HotSoft, Cloudbeds) para automatizar check-in/check-out de sessões B2B
+
+-   Pix Internacional via Asaas (quando estabilizar) para reduzir dependência de Stripe em pagamentos de turistas estrangeiros
+
+20.3 Horizonte 3 --- V2 (meses 7-12)
+
+-   Entregas inter-vila por barco (Aventureiro, Provetá, Araçatiba)
+
+-   Modo Lista de Compras Pré-Chegada --- turista monta lista antes de embarcar
+
+-   Marketplace de pequenos produtores (peixe fresco, artesanato local)
+
+-   Painel B2B avançado para pousadas (PMS integration, multi-unidade)
+
+-   Expansão para outras vilas como produto LEVÔ franqueado
+
+-   Concierge de turismo com reservas e cancelamento integrados
+
+20.4 Horizonte 4 --- Ano 2
+
+-   Expansão para outras ilhas turísticas brasileiras (Boipeba, Ilhabela, Fernando de Noronha)
+
+-   Plataforma white-label para comunidades isoladas (modelo SaaS para outras ilhas)
+
+-   Camada de turismo completa com agendamento e pagamento
+
+-   Programa de cashback com remuneração da carteira
+
+-   Marketplace de embalagens biodegradáveis com parceiro local
+
+20.5 Marcos críticos de validação
+
+-   **Dia 30:** Primeiro pedido fim a fim em homologação (cliente paga, estabelecimento recebe, entregador finge entregar, split executa).
+
+-   **Dia 60:** Plataforma completa funcional em homologação, pronta para soft launch.
+
+-   **Dia 75:** Conclusão de soft launch. Validação ou redefinição de hipóteses críticas.
+
+-   **Dia 90:** Produto em produção, base instalada inicial, métricas reais.
+
+-   **Dia 180:** Ponto de equilíbrio operacional atingido (cenário realista).
+
+-   **Dia 365:** Decisão sobre expansão para outras vilas ou outras ilhas.
+
+**PARTE IV**
+
+**Lançamento e Crescimento**
+
+*Como o LEVÔ sai do papel*
+
+21\. Pré-lançamento e Aquisição Inicial
+
+Lançar app de marketplace no vazio é o erro mais comum em delivery local. Sem oferta (entregadores e estabelecimentos), cliente abre e fecha. Sem demanda (clientes), entregador desinstala. O LEVÔ precisa chegar ao lançamento público com tração construída em paralelo ao desenvolvimento.
+
+21.1 Cronograma de pré-lançamento (paralelo ao desenvolvimento)
+
+  ------------------------------- ------------------------------------------ -----------------------------------------------------
+  **Semana do desenvolvimento**   **Atividade de pré-lançamento**            **Meta**
+
+  Semanas 1-2                     Mapeamento de campo + entrevistas          10 estabelecimentos + 10 entregadores entrevistados
+
+  Semanas 3-4                     Lista de espera de estabelecimentos        20 estabelecimentos com interesse
+
+  Semanas 5-6                     Recrutamento ativo de entregadores         15 entregadores pré-cadastrados
+
+  Semanas 7-8                     Abordagem de pousadas B2B                  10 pousadas interessadas, 5 fechadas
+
+  Semana 9                        Material gráfico finalizado                Adesivos, panfletos, QR codes impressos
+
+  Semana 10                       Soft launch com beta fechado               50 clientes, 10 entregadores, 15 estabelecimentos
+
+  Semana 11                       Lançamento público com comunicação ampla   200+ downloads, 20 pedidos/dia
+  ------------------------------- ------------------------------------------ -----------------------------------------------------
+
+21.2 Aquisição de estabelecimentos
+
+Estratégia em três camadas combinadas:
+
+21.2.1 Modelo fantasma
+
+Estabelecimentos freeform operam sem cadastro formal. Cliente pede, entregador vai e compra. Quando volume passa de 10 pedidos/mês para um estabelecimento, sócio operacional aborda para formalizar parceria como verificado.
+
+21.2.2 Demanda reversa
+
+Cliente solicita item de estabelecimento ausente. Sistema registra automaticamente. Quando estabelecimento acumula 10 solicitações em 30 dias, operação é notificada para abordagem comercial. O próprio app vira ferramenta de inteligência de mercado.
+
+21.2.3 Indicação com recompensa
+
+Estabelecimento já cadastrado que indica outro recebe 30 dias sem comissão após o indicado completar 10 pedidos. Funciona excepcionalmente bem em comunidades fechadas.
+
+21.3 Aquisição de entregadores
+
+-   **Recrutamento presencial direto:** Eventos de pré-lançamento com inscrição presencial em ponto fixo. Pessoas locais respondem melhor a relação presencial inicial.
+
+-   **Parceria com associação de barqueiros e guias:** Profissionais com períodos ociosos e perfil compatível.
+
+-   **Indicação entre entregadores:** R\$ 50 por entregador indicado que complete 20 entregas.
+
+-   **Bônus de primeira semana:** Entregador completa 10 entregas em 7 dias, ganha bônus de R\$ 100. Reduz fricção do early-adopter.
+
+-   **Garantia de ganhos mínimos em pico:** Em alta temporada, R\$ X/hora garantido se completar mínimo de entregas. Garante oferta.
+
+21.4 Aquisição de clientes B2C
+
+-   **QR Codes em pousadas parceiras:** 30 pousadas com QR Code em quartos e recepções (resultado direto do B2B).
+
+-   **Distribuição na chegada de barcas:** Flyers físicos com QR code para turistas na chegada.
+
+-   **Marketing local boca a boca:** Em comunidade pequena, qualidade dos 100 primeiros pedidos define tudo.
+
+-   **Conteúdo no Instagram local:** Páginas \@ilhagrande, \@abraao_ilhagrande, parcerias por permuta com criadores locais.
+
+-   **Programa de indicação cliente-cliente:** R\$ 5 de crédito quando indicado completa o primeiro pedido. Cobrado no segundo para evitar fraude.
+
+-   **Capitão Levô em todos os lugares:** Mascote em adesivo, camiseta, sticker, ponto de venda. Reconhecimento visual rápido.
+
+21.5 Aquisição de pousadas B2B
+
+Esse canal merece tratamento dedicado por ser estratégico:
+
+96. Identificação de 60-80 pousadas no Abraão via Booking, Airbnb, mapeamento de campo
+
+97. Segmentação por porte (até 6 quartos, 7-15, 16+, hostel chain)
+
+98. Pitch personalizado: dor + solução + receita extra (markup próprio)
+
+99. Visita presencial pelo sócio operacional com material físico (folder + QR code de demo)
+
+100. Onboarding com 15 minutos de treinamento da recepção
+
+101. Acompanhamento mensal nos primeiros 90 dias
+
+Meta: 8 pousadas no MVP, 25-35 no fim do ano 1.
+
+21.6 Marketing local concentrado
+
+Em comunidade pequena, marketing tradicional é desperdício. Concentração em poucos canais de alta qualidade:
+
+-   Festa de lançamento no Abraão com 100-200 convidados (custo R\$ 3-5k)
+
+-   Parceria com 2-3 eventos locais (corrida, festival, regata)
+
+-   Camisetas e bonés do Capitão Levô como brindes em eventos
+
+-   Adesivos em 50+ pontos estratégicos da vila
+
+-   Conteúdo orgânico no Instagram (2-3 posts/semana com mascote)
+
+22\. Análise de Riscos e Mitigações
+
+22.1 Riscos de negócio
+
+  ----------------------------------------------------- ------------------- ----------------- --------------------------------------------------------------------
+  **Risco**                                             **Probabilidade**   **Impacto**       **Mitigação**
+
+  Adoção lenta de moradores                             Média               Alto              Sócio operacional local, embaixadores, presença física forte
+
+  Estabelecimentos resistem à comissão                  Alta                Médio             Comissão escalonada, modelo fantasma força demonstração
+
+  Entregadores migram para WhatsApp paralelo            Média               Alto              Valor agregado claro (rastreio, pagamento, segurança), fidelização
+
+  Sazonalidade brutal na baixa temporada                Alta                Médio             B2B previsível, custos variáveis dominantes
+
+  Concorrente entrando após validação                   Baixa               Alto              POI próprio, network effects, relação local
+
+  Regulação municipal restritiva                        Baixa               Alto              Diálogo proativo com Angra, transparência fiscal
+
+  Pousada quebra contrato e oferece via canal próprio   Baixa               Médio             Markup transparente protege a marca, fidelização por conveniência
+  ----------------------------------------------------- ------------------- ----------------- --------------------------------------------------------------------
+
+22.2 Riscos técnicos
+
+  ---------------------------------------- ------------------- ----------------------- ----------------------------------------------------------
+  **Risco**                                **Probabilidade**   **Impacto**             **Mitigação**
+
+  Conectividade 4G falha durante entrega   Alta                Médio                   PWA com service worker, sincronização ao reconectar
+
+  iOS sem push notifications eficiente     Alta                Médio                   SMS e e-mail como fallback, migração para nativo em V1.1
+
+  Asaas falha em alta concorrência         Baixa               Alto                    Retry com backoff exponencial, fallback manual
+
+  GPS impreciso em trilha                  Média               Baixo                   Stack de 5 camadas, confirmação humana sempre
+
+  Fraude de localização do entregador      Baixa               Médio                   Detecção heurística, bloqueio em casos óbvios
+
+  OCR de nota fiscal falha                 Média               Baixo (V1.0 é manual)   Validação humana no MVP, OCR só em V1.1
+  ---------------------------------------- ------------------- ----------------------- ----------------------------------------------------------
+
+22.3 Riscos operacionais
+
+  -------------------------------------------- ------------------- ----------------- ---------------------------------------------------------------
+  **Risco**                                    **Probabilidade**   **Impacto**       **Mitigação**
+
+  Fraude de entregador (sumir com pedido)      Média               Alto              KYC presencial, hold de saque, bloqueio automático
+
+  Erros de entrega (endereço errado)           Alta                Médio             Código de 4 dígitos, foto, suporte humano em 1h
+
+  Estabelecimento aceita e não prepara         Média               Alto              Timeout 5 min, cancelamento automático, reembolso instantâneo
+
+  Estouro de buffer constante no freeform      Média               Médio             Treinamento de entregadores, score por precisão de estimativa
+
+  Conluio cliente-entregador (turistas)        Baixa               Alto              Velocity checks, score de risco, hold em primeiros pedidos
+
+  Disputa pública (review ruim no Instagram)   Média               Alto              Suporte rápido, postura humana, soluções generosas
+  -------------------------------------------- ------------------- ----------------- ---------------------------------------------------------------
+
+22.4 Riscos societários
+
+  ----------------------------------- ------------------- ----------------- --------------------------------------------------
+  **Risco**                           **Probabilidade**   **Impacto**       **Mitigação**
+
+  Sócio sai antes do MVP entregar     Média               Crítico           Vesting com cliff de 1 ano (recomendado)
+
+  Divergência de visão entre sócios   Alta                Médio             Papéis definidos, veto por área, advisor externo
+
+  Desigualdade percebida de esforço   Alta                Médio             Reuniões semanais com ata, transparência total
+
+  Decisão crítica trava em 1x1x1      Média               Alto              Mecanismo de desempate formal (advisor externo)
+  ----------------------------------- ------------------- ----------------- --------------------------------------------------
+
+23\. Próximos Passos Imediatos
+
+Este capítulo é a lista executável de ações pós-leitura deste documento. Cada item é prático, com responsável sugerido e prazo.
+
+23.1 Decisões pendentes (resolver em 7 dias)
+
+102. CNPJ: abrir LEVÔ Serviços Tecnológicos LTDA ou usar Rick Berberian Produções (recomenda-se abrir novo)
+
+103. Acordo de sócios: agendar conversa com os 2 sócios para discutir vesting, cláusulas de saída e desempate
+
+104. Definição de papéis formal: cada sócio assumindo CTO, COO, CFO conforme proposta
+
+105. Validação do nome LEVÔ no INPI (consulta de marca registrável)
+
+106. Reserva do domínio levo.com.br, levoapp.com.br ou similar
+
+23.2 Mapeamento de campo (semanas 1-2)
+
+107. Lista completa de estabelecimentos do Abraão (mercados, restaurantes, farmácias, padarias)
+
+108. 10 entrevistas com comerciantes locais (dor + interesse + barreiras)
+
+109. 10 entrevistas com potenciais entregadores (perfil + interesse + barreiras)
+
+110. Lista de pousadas com tamanho, contato e prioridade
+
+111. Mapeamento das zonas geográficas (POI inicial dos 30 pontos mais importantes)
+
+23.3 Setup técnico (semanas 1-2)
+
+112. Repositório GitHub com estrutura inicial
+
+113. Supabase project (staging + production)
+
+114. Asaas account em modo sandbox
+
+115. Mapbox conta com tile customizado para o Abraão
+
+116. Vercel project + domínio configurado
+
+117. Sentry + Posthog integrados
+
+23.4 Marca e comunicação (semanas 1-3)
+
+118. Manual da marca (uso do logo, paleta, tipografia, tom de voz)
+
+119. Variações do Capitão Levô para diferentes contextos
+
+120. Adesivos e material gráfico produzidos
+
+121. Instagram \@levo_app criado e plano de conteúdo definido
+
+122. Landing page de pré-lançamento com captura de lead
+
+23.5 Captação inicial (semanas 3-6)
+
+123. Lista de espera de 30+ estabelecimentos interessados
+
+124. Lista de espera de 15+ entregadores pré-cadastrados
+
+125. Lista de 10 pousadas com interesse formal
+
+126. 3 eventos locais identificados para parceria
+
+23.6 Próximos artefatos a serem produzidos
+
+  -------------------------------------------------------------- ----------------- -------------------- -----------------
+  **Artefato**                                                   **Quando**        **Responsável**      **Prioridade**
+
+  Schema SQL completo (40+ tabelas + RLS)                        Semana 2          Sócio A              Crítica
+
+  Catálogo de design (92 telas, 4 apps) --- CONCLUÍDO, ver Anexo A   Concluído      Sócio A + designer   Concluído
+
+  Manual de operação do sócio local                              Semana 4          Sócio B              Alta
+
+  Termo de uso (cliente, entregador, estabelecimento, pousada)   Semana 5          Sócio C + advogado   Alta
+
+  Política de privacidade e LGPD                                 Semana 5          Sócio C + advogado   Alta
+
+  Modelo financeiro detalhado em XLSX                            Semana 6          Sócio C              Média
+
+  Pitch deck para captação (se necessário)                       Semana 8          Sócio C              Média
+
+  Plano de marketing detalhado                                   Semana 8          Sócio C              Média
+
+  Acordo de sócios formalizado                                   Semana 2          Todos + advogado     Crítica
+  -------------------------------------------------------------- ----------------- -------------------- -----------------
+
+24\. Considerações Finais
+
+24.1 Resumo da tese
+
+O LEVÔ é uma aposta deliberada em três ideias que, juntas, criam um produto único:
+
+127. Mercado fechado de comunidade isolada é vantagem competitiva estrutural, não limitação
+
+128. Modelo híbrido (verificado + freeform) supera modelos puros porque cobre 100% das demandas com 50% da complexidade operacional
+
+129. Monetização pulverizada em 8+ fontes pequenas vence comissão única em percepção e em viabilidade econômica
+
+Cada uma dessas ideias isoladamente é boa. Combinadas, formam um produto que nenhum concorrente padrão de delivery consegue replicar sem reinventar suas próprias premissas.
+
+24.2 Por que o LEVÔ pode funcionar
+
+Cinco fatores aumentam significativamente a probabilidade de sucesso:
+
+-   Fosso natural de mercado (iFood não opera, não tem como operar)
+
+-   Sócio operacional local já fechado (resolve o maior risco do projeto)
+
+-   Stack técnico dominado pelo CTO (Erick) --- zero curva de aprendizado
+
+-   Modelo financeiro com 8+ fontes, nenhuma dependendo de comportamento heroico
+
+-   Identidade visual diferenciada (Capitão Levô) em mercado onde marca importa muito
+
+24.3 Por que o LEVÔ pode falhar
+
+Honestidade: três cenários de falha mais prováveis, todos com mitigações já no documento:
+
+130. Não atingir massa crítica de entregadores em pico (mitigação: surge alto, bônus, B2B reduz pressão)
+
+131. Estabelecimentos migrarem para WhatsApp paralelo após primeira tentativa (mitigação: comissão escalonada, valor agregado claro)
+
+132. Conflito societário 1x1x1 trava decisões críticas (mitigação: papéis definidos, vesting, advisor externo)
+
+Os três têm mitigações claras. Nenhum é fatal se a operação for disciplinada nos primeiros 6 meses.
+
+24.4 O que este documento representa
+
+Este documento é o consolidado das decisões tomadas ao longo do processo de descoberta. É o mapa do produto, não a construção dele. A camada de UX já saiu do papel: o catálogo de design das 92 telas dos 4 apps está pronto e documentado no Anexo A. Os demais artefatos de implementação (schema SQL, manual de operação, termos jurídicos, etc.) seguem listados na seção 23.6.
+
+É também um documento vivo. Decisões aqui podem ser revisadas em V2 com base em aprendizado real do MVP. O que importa é que, ao começar a codar, o time já pensou em tudo que importa pensar --- mesmo sem implementar tudo no dia 1.
+
+24.5 A última palavra
+
+*\"Já que tu tá indo\...\"*
+
+O nome do produto resume a filosofia. Não é tecnologia que se impõe à comunidade. É comunidade que adota tecnologia para fazer melhor o que já fazia. O LEVÔ não está reinventando a Ilha Grande. Está formalizando, com segurança, o que a Ilha Grande já é: gente próxima, gente que se ajuda, gente que quando tá indo, leva.
+
+Se esse for o espírito mantido na execução, o LEVÔ tem tudo para virar a operação local de referência.
+
+E daqui pra frente, replicável.
+
+**ANEXO A**
+
+**Catálogo de Telas e Arquitetura de UX**
+
+*O que antes era artefato futuro --- agora está construído*
+
+A.1 Status e escopo
+
+Na v2.0 a camada de UX aparecia apenas como artefato a produzir ("wireframes das 15 telas principais", seção 23.6). Esse item está concluído e superado: existe um catálogo de design funcional com **92 telas** distribuídas em **4 apps**, implementado em React 18 + Vite + CSS Globals, com stub de i18n PT/EN/ES, ícones inline Lucide-style e tokens de marca alinhados ao capítulo 4 (Identidade Visual).
+
+O catálogo cobre os dois fluxos do modelo híbrido (capítulos 5--7), a máquina de estados do pedido (capítulo 10), pagamentos e wallet (capítulo 11), antifraude e confiança (capítulo 12), o track B2B de pousadas (capítulo 13), compliance/LGPD (capítulo 16) e surge (capítulo 19). É o catálogo de design --- não a integração com backend, ainda pendente (ver A.7).
+
+A.2 Visão geral dos 4 apps
+
+  ------------------------- -------------------------------------------- -----------
+  **App**                   **Seções**                                   **Telas**
+
+  Cliente (B2C)             Onboarding · Verificado · Tracking ·          49
+                            Freeform · Trust/Safety · Conta · Estados
+
+  Capitão (entregador)      Onboarding · Operação · Financeiro            18
+
+  Parceiro (estabeleci-     Onboarding · Operação · Gestão de            14
+  mento)                    catálogo
+
+  Pousada (B2B)             Onboarding · Operação                         11
+
+  **Total**                                                              **92**
+  ------------------------- -------------------------------------------- -----------
+
+A.3 App Cliente --- 49 telas
+
+-   **Onboarding (9):** Splash, Login, Código por email (OTP), Telefone, Esqueci senha, Nova senha, Permissão de localização, Permissão de notificações, Contexto (os 3 modos de intenção --- turista / morador / hóspede, alinhado a 1.4 e às personas do cap. 3).
+-   **Fluxo verificado (11):** Vitrine, Estabelecimento, Restaurante fechado, Produto, Carrinho vazio, Carrinho, Adicionar endereço, Pagamento, Adicionar cartão, Pagamento recusado, Pedido pago. Materializa o capítulo 6.
+-   **Tracking (6):** Detalhe do pedido, Mapa, Pedido rejeitado, Capitão cancelou, Entregue, Cancelar. Materializa a máquina de estados (cap. 10) e a política de recusa pós-aceite (10.3).
+-   **Freeform (5):** Pedido livre, Aguardando Capitão, Aceito · PIX, Chat de negociação, Buffer estourou. Materializa o capítulo 7 incluindo o estado único de negociação (7.3) e os fluxos de exceção (7.7).
+-   **Trust & Safety (5):** Reportar problema, Reembolso, Conta suspensa, Denunciar usuário, Privacidade · LGPD. Materializa cap. 12 e cap. 16.
+-   **Conta (9):** Perfil, Endereços, Pagamento, Pedidos, Notificações, Indicar, LEVÔ Points, Comunicação, Ajuda.
+-   **Estados (4):** Discover, Tutorial, Sem conexão (tolerância a desconexão parcial, ver 2.1), Manutenção.
+
+A.4 App Capitão --- 18 telas
+
+-   **Onboarding (6):** Login, Documentação/KYC, Perfil, Documentos vencendo, Avaliações, Conquistas. Suporta o KYC robusto de 12.2.1.
+-   **Operação (8):** Dashboard, Mapa & zonas, Aceitar pedido, Conferir coleta, Entrega ativa, Comprovar entrega, Pausar, Histórico. Cobre o entregador-shopper (cap. 7), geofencing (cap. 9) e confirmação múltipla de entrega (12.3).
+-   **Financeiro (4):** Ganhos, Saque PIX, Recebimento/dados bancários, Emergência (SOS). Cobre liberação de fundos (7.5/11.6.2) e política de saques (11.8).
+
+A.5 App Parceiro --- 14 telas
+
+-   **Onboarding (2):** Login, Onboarding (CNPJ + PIX + 3 fotos, ver 6.1).
+-   **Operação (6):** Fila de pedidos, Novo pedido, Dashboard, Relatório de vendas, Avaliações, Notas fiscais. Cobre o fluxo operacional verificado (6.5) e NFS-e (cap. 16).
+-   **Gestão de catálogo (6):** Cardápio, Novo produto, Editar produto, Promoção, Configurações, Suporte. Cobre catálogo (6.2), comissão escalonada (6.3) e boost de visibilidade (6.4).
+
+A.6 App Pousada B2B --- 11 telas
+
+-   **Onboarding (3):** Login, Cadastro, Boas-vindas. Cadastro grátis, sem mensalidade (1.4 e cap. 13).
+-   **Operação (8):** Dashboard, Multi-pousada, Quartos, Hóspede, QR Code do quarto, Relatório, Promoções, Suporte. Materializa o fluxo de sessão por QR do quarto (itens 88--95), o cap diário, o markup próprio e o faturamento mensal consolidado do capítulo 13.
+
+A.7 Pendências de UX (próximos passos)
+
+O catálogo é de design; restam etapas de produtização antes do MVP:
+
+133. Converter strings hardcoded PT-BR em chaves i18n (arquivos EN/ES já existem, vazios).
+134. Adicionar React Router para URLs reais (hoje a navegação é só state de demonstração).
+135. Substituir placeholders de imagem pelos componentes `<image-slot>` populados.
+136. Conectar ao backend real (Supabase + Asaas/Stripe + Mapbox), ligando as telas à máquina de estados e ao split de pagamento dos capítulos 10 e 11.
+
+*Fim do Anexo A*
+
+*Fim do documento*
+
+LEVÔ --- Documento Mestre v2.1 --- Maio de 2026
+
+Erick Russo · SMU Produções · CNPJ a definir

@@ -1,0 +1,20 @@
+{
+  "splash": {
+    "title": "Ya que vas…",
+    "subtitle": "¿me traes?",
+    "cta_start": "Empezar",
+    "cta_login": "Ya tengo cuenta"
+  },
+  "common": {
+    "back": "Volver",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "confirm": "Confirmar"
+  },
+  "nav": {
+    "home": "Inicio",
+    "orders": "Pedidos",
+    "profile": "Perfil"
+  }
+}
