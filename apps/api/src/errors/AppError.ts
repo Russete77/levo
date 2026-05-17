@@ -7,7 +7,9 @@ export type AppErrorCode =
   | 'CODE_EXPIRED'
   | 'CODE_ALREADY_USED'
   | 'REFRESH_INVALID'
-  | 'RATE_LIMITED';
+  | 'RATE_LIMITED'
+  | 'CAPTCHA_REQUIRED'
+  | 'RESET_TOKEN_INVALID';
 
 export class AppError extends Error {
   constructor(
