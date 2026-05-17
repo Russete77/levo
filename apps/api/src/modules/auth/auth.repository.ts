@@ -46,13 +46,15 @@ export const authRepo = {
   },
 
   async consumeCode(id: string): Promise<void> {
-    await db.from('email_verification_codes')
+    const { error } = await db.from('email_verification_codes')
       .update({ consumed_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
   },
 
   async markEmailVerified(userId: string): Promise<void> {
-    await db.from('users')
+    const { error } = await db.from('users')
       .update({ email_verified_at: new Date().toISOString() }).eq('id', userId);
+    if (error) throw error;
   },
 
   async storeRefresh(userId: string, tokenHash: string, expiresAt: Date): Promise<void> {
@@ -69,8 +71,9 @@ export const authRepo = {
   },
 
   async revokeRefresh(id: string): Promise<void> {
-    await db.from('refresh_tokens')
+    const { error } = await db.from('refresh_tokens')
       .update({ revoked_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
   },
 
   async deleteUserByEmail(email: string): Promise<void> {
