@@ -137,4 +137,5 @@ function Icon({ name, size = 18, strokeWidth = 1.8, className = "", style = {}, 
   );
 }
 
-window.Icon = Icon;
+export { Icon };
+export default Icon;
