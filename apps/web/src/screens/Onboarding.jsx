@@ -2,6 +2,8 @@ import React from 'react';
 import { useState as useStateOnboarding } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, InputGroup, PhoneFrame, Stack } from '../components/UI.jsx';
+import { apiPost, ApiError } from '../lib/api.js';
+import { setTokens } from '../lib/auth-store.js';
 
 // ============================================================
 // LEVÔ · Screens · Onboarding
@@ -147,6 +149,29 @@ function ScreenSplash({ onContinue }) {
 
 function ScreenLogin({ onContinue, onBack }) {
   const [mode, setMode] = useStateOnboarding("signup");
+  const [email, setEmail] = useStateOnboarding('mariana@email.com');
+  const [password, setPassword] = useStateOnboarding('');
+  const [captcha, setCaptcha] = useStateOnboarding('');
+  const [needCaptcha, setNeedCaptcha] = useStateOnboarding(false);
+  const [error, setError] = useStateOnboarding('');
+  const [busy, setBusy] = useStateOnboarding(false);
+
+  async function submit() {
+    setBusy(true); setError('');
+    try {
+      const t = await apiPost('/auth/login', { email, password, captchaToken: captcha || undefined });
+      setTokens(t);
+      onContinue();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'CAPTCHA_REQUIRED') {
+        setNeedCaptcha(true); setError('Confirme que você não é um robô');
+      } else {
+        setError(e instanceof ApiError ? e.message : 'Falha de conexão');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <PhoneFrame statusBarTone="dark">
@@ -218,11 +243,11 @@ function ScreenLogin({ onContinue, onBack }) {
             </InputGroup>
           )}
           <InputGroup label="Email">
-            <Input type="email" defaultValue="mariana@email.com" placeholder="seu@email.com" />
+            <Input type="email" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder="seu@email.com" />
           </InputGroup>
           <InputGroup label="Senha" hint="Mínimo 8 caracteres">
             <div style={{ position: "relative" }}>
-              <Input type="password" defaultValue="••••••••••" placeholder="Crie uma senha" style={{ paddingRight: 48 }} />
+              <Input type="password" value={password} onChange={(ev) => setPassword(ev.target.value)} placeholder="Crie uma senha" style={{ paddingRight: 48 }} />
               <button style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: "var(--fg-subtle)" }}>
                 <Icon name="eye" size={18} />
               </button>
@@ -230,7 +255,21 @@ function ScreenLogin({ onContinue, onBack }) {
           </InputGroup>
         </Stack>
 
-        <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={onContinue}>
+        {mode === 'login' && needCaptcha && (
+          <Input value={captcha} onChange={(ev) => setCaptcha(ev.target.value)} placeholder="captcha (dev: qualquer texto)" />
+        )}
+        {mode === 'login' && error && (
+          <p style={{ color: 'var(--danger, #c00)', margin: '8px 0 0' }}>{error}</p>
+        )}
+
+        <Button
+          variant="primary"
+          size="lg"
+          block
+          rightIcon="arrow-right"
+          onClick={mode === 'login' ? submit : onContinue}
+          disabled={mode === 'login' && busy}
+        >
           Criar conta
         </Button>
 
@@ -425,7 +464,33 @@ function ScreenContext({ onContinue, onBack }) {
 // ============================================================
 
 function ScreenOTP({ onContinue, onBack }) {
-  const code = ["3", "9", "2", "", "", ""];
+  const [digits, setDigits] = useStateOnboarding(["3", "9", "2", "", "", ""]);
+  const [emailInput, setEmailInput] = useStateOnboarding('');
+  const [error, setError] = useStateOnboarding('');
+  const [busy, setBusy] = useStateOnboarding(false);
+
+  const signupEmail = (typeof window !== 'undefined' && window.__levoSignupEmail) ? window.__levoSignupEmail : null;
+  const email = signupEmail || emailInput;
+
+  function handleDigit(i, val) {
+    const next = [...digits];
+    next[i] = val.slice(-1);
+    setDigits(next);
+  }
+
+  async function submit() {
+    const code = digits.join('');
+    setBusy(true); setError('');
+    try {
+      await apiPost('/auth/verify-email', { email, code });
+      onContinue();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Falha de conexão');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <div style={{ padding: "20px 24px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -470,14 +535,27 @@ function ScreenOTP({ onContinue, onBack }) {
           Enviamos um código de 6 dígitos para
         </p>
         <Stack direction="row" gap={6} align="center" style={{ marginBottom: 28 }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "var(--fg)" }}>mariana@email.com</span>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "var(--fg)" }}>
+            {email || 'mariana@email.com'}
+          </span>
           <Icon name="edit" size={14} strokeWidth={2} style={{ color: "var(--primary)" }} />
         </Stack>
 
+        {!signupEmail && (
+          <div style={{ marginBottom: 16 }}>
+            <Input
+              type="email"
+              value={emailInput}
+              onChange={(ev) => setEmailInput(ev.target.value)}
+              placeholder="seu@email.com"
+            />
+          </div>
+        )}
+
         {/* OTP boxes */}
         <Stack direction="row" gap={8} style={{ marginBottom: 22 }}>
-          {code.map((d, i) => {
-            const isActive = !d && i === 3;
+          {digits.map((d, i) => {
+            const isActive = !d && i === digits.findIndex(x => !x);
             const isFilled = !!d;
             return (
               <div key={i} style={{
@@ -490,12 +568,30 @@ function ScreenOTP({ onContinue, onBack }) {
                 fontFamily: "var(--font-display)",
                 fontSize: 26, fontWeight: 600,
                 color: isFilled ? "var(--primary)" : "var(--fg)",
+                position: "relative",
+                overflow: "hidden",
               }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={1}
+                  value={d}
+                  onChange={(ev) => handleDigit(i, ev.target.value)}
+                  style={{
+                    position: "absolute", inset: 0,
+                    opacity: 0, width: "100%", height: "100%",
+                    cursor: "text",
+                  }}
+                />
                 {d}
               </div>
             );
           })}
         </Stack>
+
+        <p style={{ fontSize: 12, color: 'var(--fg-subtle)', margin: '0 0 16px' }}>
+          Em desenvolvimento, o código aparece no log do servidor da API.
+        </p>
 
         <Card style={{
           padding: "12px 14px", marginBottom: 16,
@@ -510,7 +606,9 @@ function ScreenOTP({ onContinue, onBack }) {
           </Stack>
         </Card>
 
-        <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={onContinue}>
+        {error && <p style={{ color: 'var(--danger, #c00)', margin: '8px 0 0' }}>{error}</p>}
+
+        <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={submit} disabled={busy}>
           Verificar
         </Button>
       </div>

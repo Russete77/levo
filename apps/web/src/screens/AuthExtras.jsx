@@ -1,6 +1,8 @@
 import React from 'react';
+import { useState } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Card, Input, InputGroup, PhoneFrame, Stack } from '../components/UI.jsx';
+import { apiPost, ApiError } from '../lib/api.js';
 
 // ============================================================
 // LEVÔ · Screens · Auth Extras (P0)
@@ -8,6 +10,22 @@ import { Button, IconButton, Card, Input, InputGroup, PhoneFrame, Stack } from '
 // ============================================================
 
 function ScreenForgotPassword({ onContinue, onBack }) {
+  const [email, setEmail] = useState('mariana@email.com');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    setBusy(true); setError('');
+    try {
+      await apiPost('/auth/forgot-password', { email });
+      onContinue();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Falha de conexão');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <div style={{ padding: "20px 24px 0" }}>
@@ -43,11 +61,12 @@ function ScreenForgotPassword({ onContinue, onBack }) {
         </p>
 
         <InputGroup label="Email">
-          <Input type="email" defaultValue="mariana@email.com" placeholder="seu@email.com" />
+          <Input type="email" value={email} onChange={(ev) => setEmail(ev.target.value)} placeholder="seu@email.com" />
         </InputGroup>
 
         <div style={{ marginTop: 24 }}>
-          <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={onContinue}>
+          {error && <p style={{ color: 'var(--danger, #c00)', margin: '8px 0 0' }}>{error}</p>}
+          <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={submit} disabled={busy}>
             Enviar link
           </Button>
         </div>
@@ -75,6 +94,25 @@ function ScreenForgotPassword({ onContinue, onBack }) {
 }
 
 function ScreenResetPassword({ onContinue, onBack }) {
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const token = new URLSearchParams(window.location.search).get('token') || '';
+
+  async function submit() {
+    if (pw !== pw2) { setError('As senhas não coincidem'); return; }
+    setBusy(true); setError('');
+    try {
+      await apiPost('/auth/reset-password', { token, password: pw });
+      onContinue();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Falha de conexão');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <div style={{ padding: "20px 24px 0" }}>
@@ -112,7 +150,7 @@ function ScreenResetPassword({ onContinue, onBack }) {
         <Stack direction="column" gap={16}>
           <InputGroup label="Nova senha">
             <div style={{ position: "relative" }}>
-              <Input type="password" defaultValue="•••••••••" placeholder="Mínimo 8 caracteres" style={{ paddingRight: 46 }} />
+              <Input type="password" value={pw} onChange={(ev) => setPw(ev.target.value)} placeholder="Mínimo 8 caracteres" style={{ paddingRight: 46 }} />
               <button style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: "var(--fg-subtle)" }}>
                 <Icon name="eye" size={18} />
               </button>
@@ -139,12 +177,13 @@ function ScreenResetPassword({ onContinue, onBack }) {
           </div>
 
           <InputGroup label="Confirme">
-            <Input type="password" defaultValue="•••••••••" placeholder="Repita a senha" />
+            <Input type="password" value={pw2} onChange={(ev) => setPw2(ev.target.value)} placeholder="Repita a senha" />
           </InputGroup>
         </Stack>
 
         <div style={{ marginTop: 24 }}>
-          <Button variant="primary" size="lg" block leftIcon="check" onClick={onContinue}>
+          {error && <p style={{ color: 'var(--danger, #c00)', margin: '8px 0 0' }}>{error}</p>}
+          <Button variant="primary" size="lg" block leftIcon="check" onClick={submit} disabled={busy}>
             Salvar nova senha
           </Button>
         </div>
