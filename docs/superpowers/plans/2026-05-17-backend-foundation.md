@@ -1241,7 +1241,7 @@ Expected: FAIL — cannot resolve `auth.service.js`.
 Create `apps/api/src/modules/auth/auth.service.ts`:
 ```ts
 import crypto from 'node:crypto';
-import { authRepo } from './auth.repository.js';
+import type { authRepo } from './auth.repository.js';
 import type { EmailSender } from '../../lib/email.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { signAccess, signRefresh, verifyRefresh } from '../../lib/jwt.js';
@@ -1266,7 +1266,11 @@ export function makeAuthService(deps: AuthDeps) {
 
   async function issueTokens(userId: string): Promise<TokenPair> {
     const accessToken = signAccess({ sub: userId }, secrets.access);
-    const refreshToken = signRefresh({ sub: userId }, secrets.refresh);
+    // jti makes each refresh token unique within a 1s window; cast satisfies TokenClaims (sub) without widening jwt.ts
+    const refreshToken = signRefresh(
+      { sub: userId, jti: crypto.randomUUID() } as { sub: string },
+      secrets.refresh
+    );
     const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     await repo.storeRefresh(userId, sha256(refreshToken), expires);
     return { accessToken, refreshToken };

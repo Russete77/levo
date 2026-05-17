@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { authRepo } from './auth.repository.js';
+import type { authRepo } from './auth.repository.js';
 import type { EmailSender } from '../../lib/email.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { signAccess, signRefresh, verifyRefresh } from '../../lib/jwt.js';
@@ -24,6 +24,7 @@ export function makeAuthService(deps: AuthDeps) {
 
   async function issueTokens(userId: string): Promise<TokenPair> {
     const accessToken = signAccess({ sub: userId }, secrets.access);
+    // jti makes each refresh token unique within a 1s window; cast satisfies TokenClaims (sub) without widening jwt.ts
     const refreshToken = signRefresh(
       { sub: userId, jti: crypto.randomUUID() } as { sub: string },
       secrets.refresh
