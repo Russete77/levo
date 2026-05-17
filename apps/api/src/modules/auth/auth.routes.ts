@@ -1,11 +1,14 @@
 import { Router, type RequestHandler } from 'express';
 import {
-  RegisterRequest, VerifyEmailRequest, LoginRequest, RefreshRequest
+  RegisterRequest, VerifyEmailRequest, LoginRequest, RefreshRequest,
+  ForgotPasswordRequest, ResetPasswordRequest
 } from '@levo/shared';
 import { AppError } from '../../errors/AppError.js';
 import { makeAuthService } from './auth.service.js';
 import { authRepo } from './auth.repository.js';
 import { DevEmailSender } from '../../lib/email.js';
+import { DevCaptchaVerifier } from '../../lib/captcha.js';
+import { ResendEmailSender } from '../../lib/resendEmail.js';
 import { requireAuth } from '../../http/middleware/auth.js';
 import { authRateLimit } from '../../http/middleware/rateLimit.js';
 import { env } from '../../config/env.js';
@@ -19,9 +22,13 @@ const validate = (schema: { safeParse: (v: unknown) => { success: boolean; data?
   };
 
 export function authRouter(): Router {
+  const emailSender = env.RESEND_API_KEY
+    ? new ResendEmailSender(env.RESEND_API_KEY, env.RESEND_FROM ?? 'no-reply@levo.app')
+    : new DevEmailSender();
   const svc = makeAuthService({
     repo: authRepo,
-    email: new DevEmailSender(),
+    email: emailSender,
+    captcha: new DevCaptchaVerifier(),
     secrets: { access: env.JWT_ACCESS_SECRET, refresh: env.JWT_REFRESH_SECRET }
   });
   const r = Router();
@@ -37,8 +44,13 @@ export function authRouter(): Router {
   });
 
   r.post('/login', authRateLimit, validate(LoginRequest), async (req, res, next) => {
-    try { res.json(await svc.login(req.body.email, req.body.password)); }
-    catch (e) { next(e); }
+    try {
+      res.json(await svc.login(req.body.email, req.body.password, {
+        ip: req.ip ?? null,
+        userAgent: req.header('user-agent') ?? '',
+        captchaToken: req.body.captchaToken
+      }));
+    } catch (e) { next(e); }
   });
 
   r.post('/refresh', validate(RefreshRequest), async (req, res, next) => {
@@ -48,6 +60,16 @@ export function authRouter(): Router {
 
   r.post('/logout', validate(RefreshRequest), async (req, res, next) => {
     try { await svc.logout(req.body.refreshToken); res.json({ status: 'ok' }); }
+    catch (e) { next(e); }
+  });
+
+  r.post('/forgot-password', authRateLimit, validate(ForgotPasswordRequest), async (req, res, next) => {
+    try { await svc.forgotPassword(req.body.email); res.json({ status: 'ok' }); }
+    catch (e) { next(e); }
+  });
+
+  r.post('/reset-password', authRateLimit, validate(ResetPasswordRequest), async (req, res, next) => {
+    try { await svc.resetPassword(req.body.token, req.body.password); res.json({ status: 'ok' }); }
     catch (e) { next(e); }
   });
 
