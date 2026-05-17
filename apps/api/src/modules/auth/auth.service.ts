@@ -12,6 +12,7 @@ export interface AuthDeps {
   email: EmailSender;
   captcha: CaptchaVerifier;
   secrets: { access: string; refresh: string };
+  webOrigin: string;
 }
 
 export interface LoginCtx { ip: string | null; userAgent: string; captchaToken?: string; }
@@ -31,7 +32,7 @@ function sixDigitCode(): string {
 }
 
 export function makeAuthService(deps: AuthDeps) {
-  const { repo, email, captcha, secrets } = deps;
+  const { repo, email, captcha, secrets, webOrigin } = deps;
 
   async function issueTokens(userId: string): Promise<TokenPair> {
     const accessToken = signAccess({ sub: userId }, secrets.access);
@@ -98,7 +99,7 @@ export function makeAuthService(deps: AuthDeps) {
       const raw = crypto.randomBytes(32).toString('hex');
       const tokenHash = sha256(raw);
       await repo.createResetToken(user.id, tokenHash, new Date(Date.now() + 60 * 60 * 1000));
-      const base = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+      const base = webOrigin;
       await email.sendPasswordReset(user.email, `${base}/reset?token=${raw}`);
     },
 

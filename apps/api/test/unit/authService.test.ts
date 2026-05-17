@@ -37,7 +37,8 @@ function fakeDeps(): AuthDeps {
     },
     email: { sendVerificationCode: async () => {}, sendPasswordReset: async () => {}, sendNewDeviceAlert: async () => {} },
     captcha: { verify: async (t: string) => t.length > 0 },
-    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) }
+    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) },
+    webOrigin: 'http://localhost:5173'
   };
 }
 
@@ -116,7 +117,8 @@ function fakeDeps2(): AuthDeps2 {
     },
     email: { sendVerificationCode: async () => {}, sendPasswordReset: async () => {}, sendNewDeviceAlert: async () => {} },
     captcha: { verify: async (t: string) => t.length > 0 },
-    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) }
+    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) },
+    webOrigin: 'http://localhost:5173'
   };
 }
 

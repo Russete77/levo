@@ -29,7 +29,8 @@ export function authRouter(): Router {
     repo: authRepo,
     email: emailSender,
     captcha: new DevCaptchaVerifier(),
-    secrets: { access: env.JWT_ACCESS_SECRET, refresh: env.JWT_REFRESH_SECRET }
+    secrets: { access: env.JWT_ACCESS_SECRET, refresh: env.JWT_REFRESH_SECRET },
+    webOrigin: env.WEB_ORIGIN ?? 'http://localhost:5173'
   });
   const r = Router();
 

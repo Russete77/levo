@@ -531,7 +531,8 @@ function fakeDeps2(): AuthDeps2 {
     },
     email: { sendVerificationCode: async () => {}, sendPasswordReset: async () => {}, sendNewDeviceAlert: async () => {} },
     captcha: { verify: async (t: string) => t.length > 0 },
-    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) }
+    secrets: { access: 'a'.repeat(20), refresh: 'r'.repeat(20) },
+    webOrigin: 'http://localhost:5173'
   };
 }
 
@@ -605,19 +606,21 @@ In `apps/api/src/modules/auth/auth.service.ts`:
 import type { CaptchaVerifier } from '../../lib/captcha.js';
 ```
 
-(b) Extend `AuthDeps` interface — add `email` methods are already typed via `EmailSender` (now has the 3 methods from Task 3, so no change needed there); add `captcha`:
+(b) Extend `AuthDeps` interface — add `email` methods are already typed via `EmailSender` (now has the 3 methods from Task 3, so no change needed there); add `captcha` and `webOrigin`:
 ```ts
 export interface AuthDeps {
   repo: typeof authRepo;
   email: EmailSender;
   captcha: CaptchaVerifier;
   secrets: { access: string; refresh: string };
+  webOrigin: string;
 }
 ```
+(review-driven: webOrigin injected via AuthDeps, not read from process.env, to keep service DI-pure)
 
-(c) Destructure `captcha` where `{ repo, email, secrets }` is destructured:
+(c) Destructure `captcha` and `webOrigin` where `{ repo, email, secrets }` is destructured:
 ```ts
-  const { repo, email, captcha, secrets } = deps;
+  const { repo, email, captcha, secrets, webOrigin } = deps;
 ```
 
 (d) Add a `LoginCtx` type and the two new methods, and replace the existing `login` method. Add this type near the top of the module (after imports):
@@ -667,7 +670,7 @@ Add the two new methods inside the returned object (next to `login`):
       const raw = crypto.randomBytes(32).toString('hex');
       const tokenHash = sha256(raw);
       await repo.createResetToken(user.id, tokenHash, new Date(Date.now() + 60 * 60 * 1000));
-      const base = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+      const base = webOrigin;
       await email.sendPasswordReset(user.email, `${base}/reset?token=${raw}`);
     },
 
@@ -726,7 +729,8 @@ import { ResendEmailSender } from '../../lib/resendEmail.js';
     repo: authRepo,
     email: emailSender,
     captcha: new DevCaptchaVerifier(),
-    secrets: { access: env.JWT_ACCESS_SECRET, refresh: env.JWT_REFRESH_SECRET }
+    secrets: { access: env.JWT_ACCESS_SECRET, refresh: env.JWT_REFRESH_SECRET },
+    webOrigin: env.WEB_ORIGIN ?? 'http://localhost:5173'
   });
 ```
 (Keep the existing `import { DevEmailSender } from '../../lib/email.js';` — it is already imported in this file from #0 Task 13.)
