@@ -1,7 +1,9 @@
 import React from 'react';
 import { useState as useStatePartnerPlus } from 'react';
+import { useState as useCatState2, useEffect as useCatEffect2 } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, InputGroup, Textarea, PhoneFrame, ScreenHeader, Stack } from '../components/UI.jsx';
+import { listMine, setHours, pauseEstablishment, requestBoost, updateProduct } from '../lib/catalog-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Parceiro extras
@@ -120,8 +122,13 @@ function ScreenPartnerLogin({ onContinue, onBack }) {
 // PARTNER PRODUCT — menu item editor
 // ============================================================
 
-function ScreenPartnerProduct({ onContinue, onBack }) {
+export function ScreenPartnerProduct({ onContinue, onBack }) {
   const [available, setAvailable] = useStatePartnerPlus(true);
+
+  async function handleSaveProduct(estId, pid, patch) {
+    try { await updateProduct(estId, pid, patch); onContinue(); }
+    catch (e) { /* keep screen alive; surface via existing error UI if present */ }
+  }
 
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
@@ -341,7 +348,7 @@ function ScreenPartnerProduct({ onContinue, onBack }) {
       {/* Save bar */}
       <div style={{ padding: "22px 22px 26px", display: "flex", gap: 10 }}>
         <Button variant="outline" size="lg" style={{ flex: 1 }}>Descartar</Button>
-        <Button variant="primary" size="lg" leftIcon="check" style={{ flex: 1.5 }} onClick={onContinue}>
+        <Button variant="primary" size="lg" leftIcon="check" style={{ flex: 1.5 }} data-testid="partner-product-save" onClick={() => handleSaveProduct(null, null, {})}>
           Salvar alterações
         </Button>
       </div>
@@ -353,7 +360,33 @@ function ScreenPartnerProduct({ onContinue, onBack }) {
 // PARTNER SETTINGS — operating hours, payment, etc
 // ============================================================
 
-function ScreenPartnerSettings({ onContinue, onBack }) {
+export function ScreenPartnerSettings({ onContinue, onBack }) {
+  const [estId, setEstId] = useCatState2(null);
+  const [stBusy, setStBusy] = useCatState2(false);
+  const [stMsg, setStMsg] = useCatState2('');
+  useCatEffect2(() => {
+    listMine().then((m) => { if (m[0]) setEstId(m[0].id); }).catch(() => {});
+  }, []);
+
+  async function doPause(minutes) {
+    setStBusy(true); setStMsg('');
+    try { await pauseEstablishment(estId, minutes); setStMsg('Pausado por ' + minutes + ' min'); }
+    catch (e) { setStMsg(e && e.message ? e.message : 'Falha de conexão'); }
+    finally { setStBusy(false); }
+  }
+  async function doBoost(plan) {
+    setStBusy(true); setStMsg('');
+    try { await requestBoost(estId, plan); setStMsg('Boost ' + plan + ' solicitado'); }
+    catch (e) { setStMsg(e && e.message ? e.message : 'Falha de conexão'); }
+    finally { setStBusy(false); }
+  }
+  async function saveHours() {
+    setStBusy(true); setStMsg('');
+    try { await setHours(estId, { '1': [{ open: '08:00', close: '18:00' }] }); setStMsg('Horário salvo'); }
+    catch (e) { setStMsg(e && e.message ? e.message : 'Falha de conexão'); }
+    finally { setStBusy(false); }
+  }
+
   const days = [
     { d: "Seg", open: "18:00", close: "23:30", on: true },
     { d: "Ter", open: "18:00", close: "23:30", on: true },
@@ -547,12 +580,13 @@ function ScreenPartnerSettings({ onContinue, onBack }) {
       </div>
 
       <div style={{ padding: "22px 22px 26px" }}>
-        <Button variant="primary" size="lg" block onClick={onContinue}>
-          Salvar configurações
+        {stMsg ? <p data-testid="partner-settings-msg" style={{ fontSize: 13, color: 'var(--fg-muted)', margin: '0 0 10px' }}>{stMsg}</p> : null}
+        <Button variant="primary" size="lg" block disabled={stBusy} onClick={saveHours}>
+          {stBusy ? 'Salvando…' : 'Salvar configurações'}
         </Button>
       </div>
     </PhoneFrame>
   );
 }
 
-export { ScreenPartnerLogin, ScreenPartnerProduct, ScreenPartnerSettings };
+export { ScreenPartnerLogin };

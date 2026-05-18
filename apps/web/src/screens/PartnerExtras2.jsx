@@ -1,7 +1,9 @@
 import React from 'react';
 import { useState as useStatePartPlus2 } from 'react';
+import { useState as useCatState, useEffect as useCatEffect } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, InputGroup, Textarea, PhoneFrame, ScreenHeader, Stack, PhotoSlot } from '../components/UI.jsx';
+import { createEstablishment, submitEstablishment, listMine, getEstablishment, addProduct } from '../lib/catalog-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Parceiro extras 2
@@ -11,7 +13,26 @@ import { Button, IconButton, Badge, Card, Input, InputGroup, Textarea, PhoneFram
 
 
 // PARTNER ONBOARDING — setup inicial loja
-function ScreenPartnerOnboarding({ onContinue, onBack }) {
+export function ScreenPartnerOnboarding({ onContinue, onBack }) {
+  const [name, setName] = useCatState('Pizzaria do Mar');
+  const [cnpj, setCnpj] = useCatState('');
+  const [pixKey, setPixKey] = useCatState('');
+  const [busy, setBusy] = useCatState(false);
+  const [error, setError] = useCatState('');
+
+  async function handleSubmit() {
+    setBusy(true); setError('');
+    try {
+      const est = await createEstablishment({ name, cnpj, pixKey });
+      await submitEstablishment(est.id);
+      onContinue();
+    } catch (e) {
+      setError(e && e.message ? e.message : 'Falha de conexão');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <div style={{ padding: "20px 24px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -101,8 +122,13 @@ function ScreenPartnerOnboarding({ onContinue, onBack }) {
       </div>
 
       <div style={{ padding: "12px 22px 26px" }}>
-        <Button variant="primary" size="lg" block rightIcon="arrow-right" onClick={onContinue}>
-          Continuar
+        {error ? (
+          <p data-testid="partner-onboarding-error" style={{ color: 'var(--danger)', fontSize: 13, margin: '0 0 12px' }}>
+            {error}
+          </p>
+        ) : null}
+        <Button variant="primary" size="lg" block rightIcon="arrow-right" data-testid="partner-onboarding-submit" disabled={busy} onClick={handleSubmit}>
+          {busy ? 'Enviando…' : 'Continuar'}
         </Button>
       </div>
     </PhoneFrame>
@@ -110,7 +136,24 @@ function ScreenPartnerOnboarding({ onContinue, onBack }) {
 }
 
 // PARTNER MENU — manage categories + products list
-function ScreenPartnerMenu({ onContinue, onBack }) {
+export function ScreenPartnerMenu({ onContinue, onBack }) {
+  const [items, setItems] = useCatState([]);
+  const [loadErr, setLoadErr] = useCatState('');
+  useCatEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const mine = await listMine();
+        if (!alive || !mine[0]) return;
+        const detail = await getEstablishment(mine[0].id);
+        if (alive) setItems(detail.products || []);
+      } catch (e) {
+        if (alive) setLoadErr(e && e.message ? e.message : 'Falha de conexão');
+      }
+    })();
+    return () => { alive = false; };
+  }, []);
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <ScreenHeader onBack={onBack} title="Cardápio" subtitle="5 categorias · 23 produtos" right={<span style={{ fontSize: 12, color: "var(--primary)", fontWeight: 700 }}>+ Novo</span>} />
@@ -163,13 +206,18 @@ function ScreenPartnerMenu({ onContinue, onBack }) {
 
       {/* Products list with drag handles */}
       <div style={{ padding: "12px 22px 26px", display: "flex", flexDirection: "column", gap: 8 }}>
-        {[
+        {loadErr ? <p data-testid="partner-menu-error">{loadErr}</p> : null}
+        {(items.length > 0 ? items.map((item, i) => ({
+          n: item.name,
+          p: item.priceCents != null ? `R$ ${(item.priceCents / 100).toFixed(2).replace('.', ',')}` : '',
+          sold: 0, on: true, icon: "pizza", tone: "warm",
+        })) : [
           { n: "Margherita", p: "R$ 38,00", sold: 124, on: true, icon: "pizza", tone: "warm", tag: "+ Pedida" },
           { n: "Calabresa Artesanal", p: "R$ 42,00", sold: 89, on: true, icon: "pizza", tone: "amber" },
           { n: "Frutos do Mar", p: "R$ 62,00", sold: 62, on: true, icon: "fish", tone: "ocean", tag: "Da casa" },
           { n: "Quatro Queijos", p: "R$ 48,00", sold: 41, on: true, icon: "pizza", tone: "rose" },
           { n: "Portuguesa", p: "R$ 44,00", sold: 0, on: false, icon: "pizza", tone: "warm" },
-        ].map((p, i) => (
+        ]).map((p, i) => (
           <Card key={i} interactive onClick={p.n === "Margherita" ? onContinue : undefined} style={{
             padding: 12, borderRadius: 13,
             opacity: p.on ? 1 : 0.6,
@@ -226,7 +274,29 @@ function ScreenPartnerMenu({ onContinue, onBack }) {
 }
 
 // PARTNER NEW PRODUCT — minimal create flow
-function ScreenPartnerNewProduct({ onContinue, onBack }) {
+export function ScreenPartnerNewProduct({ onContinue, onBack }) {
+  const [pName, setPName] = useCatState('');
+  const [priceReais, setPriceReais] = useCatState('');
+  const [estId, setEstId] = useCatState(null);
+  const [npBusy, setNpBusy] = useCatState(false);
+  const [npErr, setNpErr] = useCatState('');
+  useCatEffect(() => {
+    listMine().then((m) => { if (m[0]) setEstId(m[0].id); }).catch(() => {});
+  }, []);
+
+  async function handleCreateProduct() {
+    setNpBusy(true); setNpErr('');
+    try {
+      if (!estId) throw new Error('Cadastre o estabelecimento primeiro');
+      await addProduct(estId, { name: pName, priceCents: Math.round(Number(priceReais) * 100) });
+      onContinue();
+    } catch (e) {
+      setNpErr(e && e.message ? e.message : 'Falha de conexão');
+    } finally {
+      setNpBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <ScreenHeader onBack={onBack} title="Novo produto" subtitle="Comece pelo básico" />
@@ -280,7 +350,7 @@ function ScreenPartnerNewProduct({ onContinue, onBack }) {
           </div>
 
           <InputGroup label="Nome do produto">
-            <Input placeholder="Ex: Pizza Margherita" />
+            <Input placeholder="Ex: Pizza Margherita" value={pName} onChange={(e) => setPName(e.target.value)} />
           </InputGroup>
 
           <InputGroup label="Descrição" hint="Conte ingredientes, preparo, diferenciais.">
@@ -295,7 +365,7 @@ function ScreenPartnerNewProduct({ onContinue, onBack }) {
                   fontSize: 14, fontWeight: 700, color: "var(--fg-subtle)",
                   fontFamily: "var(--font-mono)",
                 }}>R$</span>
-                <Input placeholder="0,00" style={{ paddingLeft: 42, fontWeight: 700, fontSize: 18, fontFamily: "var(--font-display)" }} />
+                <Input placeholder="0,00" style={{ paddingLeft: 42, fontWeight: 700, fontSize: 18, fontFamily: "var(--font-display)" }} value={priceReais} onChange={(e) => setPriceReais(e.target.value)} />
               </div>
             </InputGroup>
             <InputGroup label="Categoria">
@@ -313,8 +383,9 @@ function ScreenPartnerNewProduct({ onContinue, onBack }) {
 
       <div style={{ padding: "22px 22px 26px", display: "flex", gap: 10 }}>
         <Button variant="outline" size="lg" style={{ flex: 1 }} onClick={onBack}>Cancelar</Button>
-        <Button variant="primary" size="lg" rightIcon="arrow-right" style={{ flex: 1.4 }} onClick={onContinue}>
-          Próximo · variações
+        {npErr ? <p data-testid="partner-newproduct-error" style={{ color: 'var(--danger)', fontSize: 13, margin: '0 0 8px' }}>{npErr}</p> : null}
+        <Button variant="primary" size="lg" rightIcon="arrow-right" style={{ flex: 1.4 }} data-testid="partner-newproduct-save" disabled={npBusy} onClick={handleCreateProduct}>
+          {npBusy ? 'Salvando…' : 'Próximo · variações'}
         </Button>
       </div>
     </PhoneFrame>
@@ -710,6 +781,5 @@ function ScreenPartnerSupport({ onContinue, onBack }) {
 }
 
 export {
-  ScreenPartnerOnboarding, ScreenPartnerMenu, ScreenPartnerNewProduct,
   ScreenPartnerReviews, ScreenPartnerSales, ScreenPartnerSupport,
 };

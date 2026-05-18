@@ -102,6 +102,10 @@ export function catalogRouter(opts?: Partial<CatalogRouterOpts>): Router {
     try { await service.updateProduct(uid(req), req.params.id as string, req.params.pid as string, req.body); res.json({ status: 'ok' }); }
     catch (e) { next(e); }
   });
+  r.post('/establishments/:id/products/:pid/update', auth, validate(UpdateProductRequest), async (req, res, next) => {
+    try { await service.updateProduct(uid(req), req.params.id as string, req.params.pid as string, req.body); res.json({ status: 'ok' }); }
+    catch (e) { next(e); }
+  });
   r.delete('/establishments/:id/products/:pid', auth, async (req, res, next) => {
     try { await service.removeProduct(uid(req), req.params.id as string, req.params.pid as string); res.json({ status: 'ok' }); }
     catch (e) { next(e); }

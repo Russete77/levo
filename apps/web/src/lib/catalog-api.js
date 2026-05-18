@@ -38,3 +38,6 @@ export function pauseEstablishment(estId, minutes) {
 export function requestBoost(estId, plan) {
   return withAuthRetry(() => apiPost(`/catalog-api/establishments/${estId}/boost`, { plan }, { accessToken: getAccess() }));
 }
+export function updateProduct(estId, pid, body) {
+  return withAuthRetry(() => apiPost(`/catalog-api/establishments/${estId}/products/${pid}/update`, body, { accessToken: getAccess() }));
+}
