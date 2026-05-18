@@ -17,6 +17,31 @@ export interface CatalogDeps {
 const BOOST_DAYS = 30;
 const BOOST_RANK: Record<string, number> = { ouro: 3, prata: 2, bronze: 1 };
 
+export interface CatalogListItem {
+  id: string;
+  name: string;
+  category: string | null;
+  description: string | null;
+  photoUrls: string[];
+  open: boolean;
+  boostPlan: 'bronze' | 'prata' | 'ouro' | null;
+}
+
+export interface CatalogProductView {
+  id: string;
+  name: string;
+  priceCents: number;
+  description: string | null;
+  category: string | null;
+  photoUrl: string | null;
+  availableNow: boolean;
+}
+
+export interface CatalogEstablishmentDetail {
+  establishment: CatalogListItem & { commissionBps: number };
+  products: CatalogProductView[];
+}
+
 export function makeCatalogService(deps: CatalogDeps) {
   const { repo, now } = deps;
 
@@ -200,5 +225,88 @@ export function makeCatalogService(deps: CatalogDeps) {
       await ownedOrThrow(ownerUserId, id);
       await repo.updateEstablishment(id, { hours_json: hours });
     },
+
+    async listCatalog(
+      filter: { category?: string; openNow?: boolean }
+    ): Promise<CatalogListItem[]> {
+      const clock = now();
+      const ests = await repo.listApprovedEstablishments();
+      const boosts = await repo.listActiveBoosts(clock);
+      const boostByEst = new Map<string, string>();
+      for (const b of boosts) {
+        const existing = boostByEst.get(b.establishment_id);
+        if (!existing || BOOST_RANK[b.plan] > BOOST_RANK[existing]) {
+          boostByEst.set(b.establishment_id, b.plan);
+        }
+      }
+      let items = ests.map((e) => ({
+        id: e.id,
+        name: e.name,
+        category: e.category,
+        description: e.description,
+        photoUrls: e.photo_urls,
+        open: isOpenNow(e.hours_json as HoursJson, e.paused_until, clock),
+        boostPlan: (boostByEst.get(e.id) ?? null) as CatalogListItem['boostPlan']
+      }));
+      if (filter.category) items = items.filter((e) => e.category === filter.category);
+      if (filter.openNow) items = items.filter((e) => e.open);
+      items.sort((a, b) => {
+        const ra = a.boostPlan ? BOOST_RANK[a.boostPlan] : 0;
+        const rb = b.boostPlan ? BOOST_RANK[b.boostPlan] : 0;
+        if (ra !== rb) return rb - ra;
+        return a.name.localeCompare(b.name);
+      });
+      return items;
+    },
+
+    async getCatalogEstablishment(id: string): Promise<CatalogEstablishmentDetail> {
+      const clock = now();
+      const e = await repo.getEstablishmentById(id);
+      if (!e || e.status !== 'approved') {
+        throw new AppError('ESTABLISHMENT_NOT_FOUND', 404, 'Establishment not found');
+      }
+      const boost = await repo.getActiveBoost(id, clock);
+      const products = await repo.listActiveProducts(id);
+      return {
+        establishment: {
+          id: e.id,
+          name: e.name,
+          category: e.category,
+          description: e.description,
+          photoUrls: e.photo_urls,
+          open: isOpenNow(e.hours_json as HoursJson, e.paused_until, clock),
+          boostPlan: (boost?.plan ?? null) as CatalogListItem['boostPlan'],
+          commissionBps: e.commission_bps
+        },
+        products: products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          priceCents: p.price_cents,
+          description: p.description,
+          category: p.category,
+          photoUrl: p.photo_url,
+          availableNow: isWithinWindow(p.available_from, p.available_to, clock)
+        }))
+      };
+    },
+
+    async getCatalogProduct(pid: string): Promise<CatalogProductView> {
+      const clock = now();
+      const p = await repo.getProduct(pid);
+      if (!p || !p.active) throw new AppError('PRODUCT_NOT_FOUND', 404, 'Product not found');
+      const e = await repo.getEstablishmentById(p.establishment_id);
+      if (!e || e.status !== 'approved') {
+        throw new AppError('PRODUCT_NOT_FOUND', 404, 'Product not found');
+      }
+      return {
+        id: p.id,
+        name: p.name,
+        priceCents: p.price_cents,
+        description: p.description,
+        category: p.category,
+        photoUrl: p.photo_url,
+        availableNow: isWithinWindow(p.available_from, p.available_to, clock)
+      };
+    }
   };
 }

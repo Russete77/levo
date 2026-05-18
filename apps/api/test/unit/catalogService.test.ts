@@ -271,3 +271,72 @@ describe('catalogService — boost/pause/hours', () => {
       .rejects.toMatchObject({ code: 'NOT_ESTABLISHMENT_OWNER' });
   });
 });
+
+describe('catalogService — public catalog', () => {
+  let deps: ReturnType<typeof fakeCatalogDeps>;
+  beforeEach(() => { deps = fakeCatalogDeps('2026-05-17T10:00:00Z'); }); // Sunday 10:00 UTC
+
+  async function approved(svc: ReturnType<typeof makeCatalogService>, name: string, category: string) {
+    const est = await svc.createEstablishment('o_' + name, { name, category });
+    await svc.updateEstablishment('o_' + name, est.id, {
+      cnpj: '1', pixKey: 'p', photoUrls: ['a', 'b', 'c'] as unknown as string[]
+    });
+    await svc.setHours('o_' + name, est.id, { '7': [{ open: '09:00', close: '13:00' }] });
+    for (let i = 0; i < 5; i++) await svc.addProduct('o_' + name, est.id, { name: 'P' + i, priceCents: 1 });
+    await svc.submitEstablishment('o_' + name, est.id);
+    await svc.approve(est.id);
+    return est;
+  }
+
+  it('lists only approved establishments and ranks active boost first (ouro>prata>bronze)', async () => {
+    const svc = makeCatalogService(deps);
+    const plain = await approved(svc, 'Aaa', 'comida');
+    const bronze = await approved(svc, 'Bbb', 'comida');
+    const ouro = await approved(svc, 'Ccc', 'comida');
+    await svc.requestBoost('o_Bbb', bronze.id, 'bronze');
+    await svc.requestBoost('o_Ccc', ouro.id, 'ouro');
+    const draft = await svc.createEstablishment('o_draft', { name: 'Ddd', category: 'comida' });
+    void draft;
+    const list = await svc.listCatalog({});
+    expect(list.map(e => e.name)).toEqual(['Ccc', 'Bbb', 'Aaa']); // boosted first by rank, then name
+    expect(list.find(e => e.name === 'Ccc')!.boostPlan).toBe('ouro');
+  });
+
+  it('filters by category and openNow', async () => {
+    const svc = makeCatalogService(deps);
+    await approved(svc, 'Aaa', 'comida');
+    await approved(svc, 'Bbb', 'farmacia');
+    const onlyComida = await svc.listCatalog({ category: 'comida' });
+    expect(onlyComida.map(e => e.name)).toEqual(['Aaa']);
+    const openNow = await svc.listCatalog({ openNow: true });
+    expect(openNow.length).toBe(2); // both open Sunday 10:00 within 09–13
+  });
+
+  it('getCatalogEstablishment returns detail + active menu with availableNow flags', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await approved(svc, 'Aaa', 'comida');
+    await svc.addProduct('o_Aaa', est.id, { name: 'Café', priceCents: 800, availableFrom: '06:00', availableTo: '11:00' });
+    await svc.addProduct('o_Aaa', est.id, { name: 'Jantar', priceCents: 2000, availableFrom: '18:00', availableTo: '23:00' });
+    const detail = await svc.getCatalogEstablishment(est.id);
+    expect(detail.establishment.open).toBe(true);
+    const cafe = detail.products.find(p => p.name === 'Café')!;
+    const jantar = detail.products.find(p => p.name === 'Jantar')!;
+    expect(cafe.availableNow).toBe(true);   // 10:00 within 06–11
+    expect(jantar.availableNow).toBe(false); // 10:00 not within 18–23
+  });
+
+  it('getCatalogEstablishment 404s when not approved', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('o1', { name: 'Draft' });
+    await expect(svc.getCatalogEstablishment(est.id))
+      .rejects.toMatchObject({ code: 'ESTABLISHMENT_NOT_FOUND' });
+  });
+
+  it('getCatalogProduct 404s when its establishment is not approved', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('o1', { name: 'Draft' });
+    const p = await svc.addProduct('o1', est.id, { name: 'X', priceCents: 1 });
+    await expect(svc.getCatalogProduct(p.id))
+      .rejects.toMatchObject({ code: 'PRODUCT_NOT_FOUND' });
+  });
+});
