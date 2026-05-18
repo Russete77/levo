@@ -143,5 +143,35 @@ export function makeCatalogService(deps: CatalogDeps) {
       }
       await repo.updateProduct(pid, { active: false });
     },
+
+    async listPending(status = 'pending'): Promise<EstablishmentRow[]> {
+      return repo.listEstablishmentsByStatus(status);
+    },
+
+    async approve(id: string): Promise<void> {
+      const est = await repo.getEstablishmentById(id);
+      if (!est) throw new AppError('ESTABLISHMENT_NOT_FOUND', 404, 'Establishment not found');
+      if (est.status !== 'pending') {
+        throw new AppError('INVALID_STATE', 409, 'Only pending establishments can be approved');
+      }
+      await repo.updateEstablishment(id, { status: 'approved', approved_at: now().toISOString() });
+    },
+
+    async reject(id: string, reason: string): Promise<void> {
+      const est = await repo.getEstablishmentById(id);
+      if (!est) throw new AppError('ESTABLISHMENT_NOT_FOUND', 404, 'Establishment not found');
+      if (est.status !== 'pending') {
+        throw new AppError('INVALID_STATE', 409, 'Only pending establishments can be rejected');
+      }
+      await repo.updateEstablishment(id, { status: 'rejected', rejected_reason: reason });
+    },
+
+    // cap. 6.3 — volume input comes from #3 Pedidos / #4 Pagamentos later;
+    // here it is a parameter so the tier logic is testable now.
+    async recomputeCommission(id: string, monthlyVolumeCents: number): Promise<void> {
+      const est = await repo.getEstablishmentById(id);
+      if (!est) throw new AppError('ESTABLISHMENT_NOT_FOUND', 404, 'Establishment not found');
+      await repo.updateEstablishment(id, { commission_bps: commissionBpsForVolume(monthlyVolumeCents) });
+    },
   };
 }

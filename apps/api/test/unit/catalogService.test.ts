@@ -164,3 +164,57 @@ describe('catalogService — products', () => {
       .rejects.toMatchObject({ code: 'PRODUCT_NOT_FOUND' });
   });
 });
+
+describe('catalogService — operator + commission', () => {
+  let deps: ReturnType<typeof fakeCatalogDeps>;
+  beforeEach(() => { deps = fakeCatalogDeps(); });
+
+  async function pendingEst(svc: ReturnType<typeof makeCatalogService>) {
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.updateEstablishment('owner1', est.id, {
+      cnpj: '1', pixKey: 'p', photoUrls: ['a', 'b', 'c'] as unknown as string[]
+    });
+    for (let i = 0; i < 5; i++) await svc.addProduct('owner1', est.id, { name: 'P' + i, priceCents: 1 });
+    await svc.submitEstablishment('owner1', est.id);
+    return est;
+  }
+
+  it('approve moves pending -> approved and stamps approved_at', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await pendingEst(svc);
+    await svc.approve(est.id);
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.status).toBe('approved');
+    expect(after!.approved_at).not.toBeNull();
+  });
+
+  it('approve on a non-pending establishment throws INVALID_STATE', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.approve(est.id)).rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+
+  it('reject moves pending -> rejected with a reason', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await pendingEst(svc);
+    await svc.reject(est.id, 'fotos ilegíveis');
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.status).toBe('rejected');
+    expect(after!.rejected_reason).toBe('fotos ilegíveis');
+  });
+
+  it('listPending returns establishments awaiting review', async () => {
+    const svc = makeCatalogService(deps);
+    await pendingEst(svc);
+    const pending = await svc.listPending('pending');
+    expect(pending.length).toBe(1);
+  });
+
+  it('recomputeCommission persists the tier from monthly volume', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.recomputeCommission(est.id, 2_000_000); // > R$15k -> 7%
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.commission_bps).toBe(700);
+  });
+});
