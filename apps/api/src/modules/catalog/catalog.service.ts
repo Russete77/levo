@@ -173,5 +173,32 @@ export function makeCatalogService(deps: CatalogDeps) {
       if (!est) throw new AppError('ESTABLISHMENT_NOT_FOUND', 404, 'Establishment not found');
       await repo.updateEstablishment(id, { commission_bps: commissionBpsForVolume(monthlyVolumeCents) });
     },
+
+    async requestBoost(ownerUserId: string, id: string, plan: string): Promise<void> {
+      await ownedOrThrow(ownerUserId, id);
+      if (!(plan in BOOST_RANK)) {
+        throw new AppError('BOOST_PLAN_INVALID', 400, 'Unknown boost plan');
+      }
+      const startsAt = now();
+      const expiresAt = new Date(startsAt.getTime() + BOOST_DAYS * 24 * 60 * 60 * 1000);
+      // TODO(#4): charge the monthly boost price (Bronze R$79 / Prata R$129 / Ouro R$199) via Payments.
+      await repo.createBoost(id, plan, startsAt, expiresAt);
+    },
+
+    async cancelBoost(ownerUserId: string, id: string): Promise<void> {
+      await ownedOrThrow(ownerUserId, id);
+      await repo.cancelActiveBoost(id);
+    },
+
+    async pause(ownerUserId: string, id: string, minutes: number): Promise<void> {
+      await ownedOrThrow(ownerUserId, id);
+      const until = new Date(now().getTime() + minutes * 60 * 1000);
+      await repo.updateEstablishment(id, { paused_until: until.toISOString() });
+    },
+
+    async setHours(ownerUserId: string, id: string, hours: HoursJson): Promise<void> {
+      await ownedOrThrow(ownerUserId, id);
+      await repo.updateEstablishment(id, { hours_json: hours });
+    },
   };
 }

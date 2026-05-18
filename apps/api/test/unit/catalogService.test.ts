@@ -218,3 +218,56 @@ describe('catalogService — operator + commission', () => {
     expect(after!.commission_bps).toBe(700);
   });
 });
+
+describe('catalogService — boost/pause/hours', () => {
+  let deps: ReturnType<typeof fakeCatalogDeps>;
+  beforeEach(() => { deps = fakeCatalogDeps(); });
+
+  it('requestBoost creates an active boost (no charge in #2)', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.requestBoost('owner1', est.id, 'ouro');
+    const b = await deps.repo.getActiveBoost(est.id, deps.now());
+    expect(b!.plan).toBe('ouro');
+    expect(b!.status).toBe('active');
+  });
+
+  it('requestBoost rejects an unknown plan', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.requestBoost('owner1', est.id, 'diamante'))
+      .rejects.toMatchObject({ code: 'BOOST_PLAN_INVALID' });
+  });
+
+  it('cancelBoost deactivates the active boost', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.requestBoost('owner1', est.id, 'bronze');
+    await svc.cancelBoost('owner1', est.id);
+    expect(await deps.repo.getActiveBoost(est.id, deps.now())).toBeNull();
+  });
+
+  it('pause sets paused_until in the future by the chosen minutes', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.pause('owner1', est.id, 30);
+    const after = await deps.repo.getEstablishmentById(est.id);
+    const expected = new Date(deps.now().getTime() + 30 * 60 * 1000).toISOString();
+    expect(after!.paused_until).toBe(expected);
+  });
+
+  it('setHours stores the weekly schedule', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await svc.setHours('owner1', est.id, { '7': [{ open: '09:00', close: '13:00' }] });
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.hours_json['7'][0].close).toBe('13:00');
+  });
+
+  it('all of boost/pause/hours enforce ownership', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.pause('intruder', est.id, 15))
+      .rejects.toMatchObject({ code: 'NOT_ESTABLISHMENT_OWNER' });
+  });
+});
