@@ -3,7 +3,7 @@ import { useState as useStatePartnerPlus } from 'react';
 import { useState as useCatState2, useEffect as useCatEffect2 } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, InputGroup, Textarea, PhoneFrame, ScreenHeader, Stack } from '../components/UI.jsx';
-import { listMine, setHours, pauseEstablishment, requestBoost, updateProduct } from '../lib/catalog-api.js';
+import { listMine, getEstablishment, setHours, pauseEstablishment, requestBoost, updateProduct } from '../lib/catalog-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Parceiro extras
@@ -124,10 +124,33 @@ function ScreenPartnerLogin({ onContinue, onBack }) {
 
 export function ScreenPartnerProduct({ onContinue, onBack }) {
   const [available, setAvailable] = useStatePartnerPlus(true);
+  const [ppEstId, setPpEstId] = useCatState2(null);
+  const [ppPid, setPpPid] = useCatState2(null);
+  const [ppMsg, setPpMsg] = useCatState2('');
+  useCatEffect2(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const mine = await listMine();
+        if (!alive || !mine[0]) return;
+        const detail = await getEstablishment(mine[0].id);
+        if (!alive) return;
+        setPpEstId(mine[0].id);
+        if (detail.products && detail.products[0]) setPpPid(detail.products[0].id);
+      } catch { /* keep screen alive; static fallback */ }
+    })();
+    return () => { alive = false; };
+  }, []);
 
-  async function handleSaveProduct(estId, pid, patch) {
-    try { await updateProduct(estId, pid, patch); onContinue(); }
-    catch (e) { /* keep screen alive; surface via existing error UI if present */ }
+  async function handleSaveProduct() {
+    setPpMsg('');
+    if (!ppEstId || !ppPid) { setPpMsg('Nenhum produto carregado'); return; }
+    try {
+      await updateProduct(ppEstId, ppPid, { active: true });
+      onContinue();
+    } catch (e) {
+      setPpMsg(e && e.message ? e.message : 'Falha de conexão');
+    }
   }
 
   return (
@@ -346,11 +369,14 @@ export function ScreenPartnerProduct({ onContinue, onBack }) {
       </div>
 
       {/* Save bar */}
-      <div style={{ padding: "22px 22px 26px", display: "flex", gap: 10 }}>
-        <Button variant="outline" size="lg" style={{ flex: 1 }}>Descartar</Button>
-        <Button variant="primary" size="lg" leftIcon="check" style={{ flex: 1.5 }} data-testid="partner-product-save" onClick={() => handleSaveProduct(null, null, {})}>
-          Salvar alterações
-        </Button>
+      <div style={{ padding: "22px 22px 26px", display: "flex", gap: 10, flexDirection: "column" }}>
+        {ppMsg ? <p data-testid="partner-product-msg" style={{ color: 'var(--danger)', fontSize: 13, margin: '8px 0 0' }}>{ppMsg}</p> : null}
+        <div style={{ display: "flex", gap: 10 }}>
+          <Button variant="outline" size="lg" style={{ flex: 1 }}>Descartar</Button>
+          <Button variant="primary" size="lg" leftIcon="check" style={{ flex: 1.5 }} data-testid="partner-product-save" onClick={handleSaveProduct}>
+            Salvar alterações
+          </Button>
+        </div>
       </div>
     </PhoneFrame>
   );

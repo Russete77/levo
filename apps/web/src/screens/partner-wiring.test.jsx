@@ -8,9 +8,8 @@ describe('ScreenPartnerOnboarding wiring', () => {
   beforeEach(() => { vi.restoreAllMocks(); });
   afterEach(() => { cleanup(); });
 
-  it('creates + submits the establishment then calls onContinue', async () => {
+  it('creates the establishment draft then calls onContinue (no submit)', async () => {
     vi.spyOn(catalog, 'createEstablishment').mockResolvedValue({ id: 'e1' });
-    vi.spyOn(catalog, 'submitEstablishment').mockResolvedValue({ status: 'ok' });
     const onContinue = vi.fn();
     render(<ScreenPartnerOnboarding onContinue={onContinue} onBack={() => {}} />);
     fireEvent.click(screen.getByTestId('partner-onboarding-submit'));
@@ -18,14 +17,13 @@ describe('ScreenPartnerOnboarding wiring', () => {
     expect(catalog.createEstablishment).toHaveBeenCalled();
   });
 
-  it('shows the API error message when submit is not ready', async () => {
-    vi.spyOn(catalog, 'createEstablishment').mockResolvedValue({ id: 'e1' });
-    vi.spyOn(catalog, 'submitEstablishment').mockRejectedValue(
-      Object.assign(new Error('Need >=5 active products'), { code: 'ESTABLISHMENT_NOT_READY' })
+  it('shows the API error message when create fails', async () => {
+    vi.spyOn(catalog, 'createEstablishment').mockRejectedValue(
+      Object.assign(new Error('Falha ao criar'), { code: 'VALIDATION' })
     );
     render(<ScreenPartnerOnboarding onContinue={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByTestId('partner-onboarding-submit'));
     await waitFor(() =>
-      expect(screen.getByTestId('partner-onboarding-error').textContent).toContain('Need >=5'));
+      expect(screen.getByTestId('partner-onboarding-error').textContent).toContain('Falha ao criar'));
   });
 });

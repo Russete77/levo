@@ -3,7 +3,7 @@ import { useState as useStatePartPlus2 } from 'react';
 import { useState as useCatState, useEffect as useCatEffect } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, InputGroup, Textarea, PhoneFrame, ScreenHeader, Stack, PhotoSlot } from '../components/UI.jsx';
-import { createEstablishment, submitEstablishment, listMine, getEstablishment, addProduct } from '../lib/catalog-api.js';
+import { createEstablishment, listMine, getEstablishment, addProduct } from '../lib/catalog-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Parceiro extras 2
@@ -23,8 +23,7 @@ export function ScreenPartnerOnboarding({ onContinue, onBack }) {
   async function handleSubmit() {
     setBusy(true); setError('');
     try {
-      const est = await createEstablishment({ name, cnpj, pixKey });
-      await submitEstablishment(est.id);
+      await createEstablishment({ name, cnpj, pixKey });
       onContinue();
     } catch (e) {
       setError(e && e.message ? e.message : 'Falha de conexão');
