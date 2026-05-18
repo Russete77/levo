@@ -84,7 +84,9 @@ export function ScreenHome({ onContinue, onBack }) {
   const shown = remote && remote.length > 0
     ? remote.map((e) => ({
         id: e.id, name: e.name, cuisine: e.category || '',
-        tags: e.boostPlan ? ['verified'] : [], _open: e.open
+        tags: e.boostPlan ? ['verified'] : [], _open: e.open,
+        tone: 'warm', icon: 'pizza',
+        rating: '', reviews: '', time: '', fee: '', dist: '', price: '',
       }))
     : merchants; // existing hardcoded array = offline fallback
 
