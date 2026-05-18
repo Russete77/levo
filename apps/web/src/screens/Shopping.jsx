@@ -1,7 +1,9 @@
 import React from 'react';
 import { useState as useStateShopping } from 'react';
+import { useState as useShopCat, useEffect as useShopEffect } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { IconButton, Badge, Card, Input, Textarea, PhoneFrame, Stack, Divider, PhotoSlot } from '../components/UI.jsx';
+import { listCatalog, getEstablishment, getProduct } from '../lib/catalog-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Shopping
@@ -13,8 +15,17 @@ import { IconButton, Badge, Card, Input, Textarea, PhoneFrame, Stack, Divider, P
 // HOME — list of merchants in "Comida"
 // ============================================================
 
-function ScreenHome({ onContinue, onBack }) {
+export function ScreenHome({ onContinue, onBack }) {
   const [activeChip, setActiveChip] = useStateShopping("all");
+
+  const [remote, setRemote] = useShopCat(null); // null = not loaded yet
+  useShopEffect(() => {
+    let alive = true;
+    listCatalog({ category: activeChip === 'all' ? undefined : activeChip })
+      .then((list) => { if (alive) setRemote(list); })
+      .catch(() => { if (alive) setRemote([]); }); // [] -> keep static fallback
+    return () => { alive = false; };
+  }, [activeChip]);
 
   const chips = [
     { id: "all",   label: "Tudo" },
@@ -69,6 +80,13 @@ function ScreenHome({ onContinue, onBack }) {
       tags: ["verified"],
     },
   ];
+
+  const shown = remote && remote.length > 0
+    ? remote.map((e) => ({
+        id: e.id, name: e.name, cuisine: e.category || '',
+        tags: e.boostPlan ? ['verified'] : [], _open: e.open
+      }))
+    : merchants; // existing hardcoded array = offline fallback
 
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
@@ -158,7 +176,7 @@ function ScreenHome({ onContinue, onBack }) {
 
       {/* Hero merchant — Pizzaria do Mar */}
       <div style={{ padding: "0 22px 14px" }}>
-        <Card interactive onClick={onContinue} style={{ borderRadius: 18 }}>
+        <Card interactive onClick={() => { window.__levoEstId = merchants[0].id; onContinue(merchants[0].id); }} style={{ borderRadius: 18 }}>
           {/* Cover */}
           <div style={{
             position: "relative", height: 160,
@@ -244,43 +262,45 @@ function ScreenHome({ onContinue, onBack }) {
       </div>
 
       {/* Other merchants */}
-      <div style={{ padding: "0 22px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-        {merchants.slice(1).map(m => (
-          <Card key={m.id} interactive style={{
-            padding: 12, borderRadius: 16,
-          }}>
-            <Stack direction="row" gap={12} align="center">
-              <PhotoSlot width={72} height={72} radius={12} tone={m.tone} icon={m.icon} />
-              <Stack direction="column" gap={4} style={{ flex: 1, minWidth: 0 }}>
-                <Stack direction="row" gap={6} align="center">
-                  <span style={{
-                    fontFamily: "var(--font-display)",
-                    fontSize: 15.5, fontWeight: 600,
-                    letterSpacing: "-0.02em",
-                    color: "var(--fg)",
-                  }}>{m.name}</span>
-                  <Icon name="badge-check" size={14} strokeWidth={2} style={{ color: "var(--success)" }} />
-                </Stack>
-                <div style={{ fontSize: 12, color: "var(--fg-muted)", fontWeight: 500 }}>{m.cuisine}</div>
-                <Stack direction="row" gap={10} style={{ marginTop: 2 }}>
-                  <Stack direction="row" gap={3} align="center">
-                    <Icon name="star-filled" size={11} style={{ color: "oklch(72% 0.16 70)" }} />
-                    <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--fg)" }}>{m.rating}</span>
+      {remote !== null && (
+        <div data-testid="home-loaded" style={{ padding: "0 22px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
+          {shown.map(m => (
+            <Card key={m.id} interactive onClick={() => { window.__levoEstId = m.id; onContinue(m.id); }} style={{
+              padding: 12, borderRadius: 16,
+            }}>
+              <Stack direction="row" gap={12} align="center">
+                <PhotoSlot width={72} height={72} radius={12} tone={m.tone} icon={m.icon} />
+                <Stack direction="column" gap={4} style={{ flex: 1, minWidth: 0 }}>
+                  <Stack direction="row" gap={6} align="center">
+                    <span style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: 15.5, fontWeight: 600,
+                      letterSpacing: "-0.02em",
+                      color: "var(--fg)",
+                    }}>{m.name}</span>
+                    <Icon name="badge-check" size={14} strokeWidth={2} style={{ color: "var(--success)" }} />
                   </Stack>
-                  <Stack direction="row" gap={3} align="center" style={{ color: "var(--fg-muted)" }}>
-                    <Icon name="clock" size={11} strokeWidth={2} />
-                    <span style={{ fontSize: 11.5, fontWeight: 600 }}>{m.time} min</span>
-                  </Stack>
-                  <Stack direction="row" gap={3} align="center" style={{ color: "var(--fg-muted)" }}>
-                    <Icon name="footprints" size={11} strokeWidth={2} />
-                    <span style={{ fontSize: 11.5, fontWeight: 600 }}>{m.dist}</span>
+                  <div style={{ fontSize: 12, color: "var(--fg-muted)", fontWeight: 500 }}>{m.cuisine}</div>
+                  <Stack direction="row" gap={10} style={{ marginTop: 2 }}>
+                    <Stack direction="row" gap={3} align="center">
+                      <Icon name="star-filled" size={11} style={{ color: "oklch(72% 0.16 70)" }} />
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--fg)" }}>{m.rating}</span>
+                    </Stack>
+                    <Stack direction="row" gap={3} align="center" style={{ color: "var(--fg-muted)" }}>
+                      <Icon name="clock" size={11} strokeWidth={2} />
+                      <span style={{ fontSize: 11.5, fontWeight: 600 }}>{m.time} min</span>
+                    </Stack>
+                    <Stack direction="row" gap={3} align="center" style={{ color: "var(--fg-muted)" }}>
+                      <Icon name="footprints" size={11} strokeWidth={2} />
+                      <span style={{ fontSize: 11.5, fontWeight: 600 }}>{m.dist}</span>
+                    </Stack>
                   </Stack>
                 </Stack>
               </Stack>
-            </Stack>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <div style={{ height: 24 }} />
     </PhoneFrame>
@@ -291,8 +311,20 @@ function ScreenHome({ onContinue, onBack }) {
 // MERCHANT — Pizzaria do Mar detail
 // ============================================================
 
-function ScreenMerchant({ onContinue, onBack }) {
+export function ScreenMerchant({ onContinue, onBack }) {
   const [tab, setTab] = useStateShopping("hot");
+
+  const [detail, setDetail] = useShopCat(null);
+  const [merr, setMerr] = useShopCat('');
+  useShopEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoEstId) || null;
+    if (!id) { return; }
+    getEstablishment(id)
+      .then((d) => { if (alive) setDetail(d); })
+      .catch((e) => { if (alive) setMerr(e && e.message ? e.message : 'Falha de conexão'); });
+    return () => { alive = false; };
+  }, []);
 
   const tabs = [
     { id: "hot",  label: "Em alta" },
@@ -355,13 +387,14 @@ function ScreenMerchant({ onContinue, onBack }) {
             margin: 0, color: "var(--fg)",
             flex: 1,
           }}>
-            Pizzaria do Mar
+            {detail ? detail.establishment.name : 'Pizzaria do Mar'}
           </h2>
           <Icon name="badge-check" size={20} strokeWidth={2} style={{ color: "var(--success)" }} />
         </Stack>
         <p style={{ fontSize: 13, color: "var(--fg-muted)", margin: "0 0 16px", fontWeight: 500 }}>
           Italiana · Pizza · Massa artesanal · Vila do Abraão
         </p>
+        {merr && <p data-testid="merchant-error">{merr}</p>}
 
         <Stack direction="row" gap={14} style={{
           paddingTop: 14, borderTop: "1px solid var(--border)",
@@ -442,8 +475,8 @@ function ScreenMerchant({ onContinue, onBack }) {
 
       {/* Products */}
       <div style={{ padding: "8px 22px 14px", display: "flex", flexDirection: "column", gap: 10 }}>
-        {products.map(p => (
-          <Card key={p.id} interactive onClick={p.id === "marg" ? onContinue : undefined} style={{
+        {(detail ? detail.products.map((p) => ({ id: p.id || p.name, name: p.name, desc: p.description || '', price: `R$ ${(p.priceCents / 100).toFixed(2)}`, tag: null, icon: 'pizza', tone: 'warm' })) : products).map(p => (
+          <Card key={p.id} interactive onClick={() => { window.__levoProductId = p.id; onContinue(p.id); }} style={{
             padding: 14, borderRadius: 14,
           }}>
             <Stack direction="row" gap={14} align="flex-start">
@@ -547,8 +580,17 @@ function ScreenMerchant({ onContinue, onBack }) {
 // PRODUCT — Margherita with variations
 // ============================================================
 
-function ScreenProduct({ onContinue, onBack }) {
+export function ScreenProduct({ onContinue, onBack }) {
   const [size, setSize] = useStateShopping("M");
+
+  const [prod, setProd] = useShopCat(null);
+  useShopEffect(() => {
+    let alive = true;
+    const pid = (typeof window !== 'undefined' && window.__levoProductId) || null;
+    if (!pid) return;
+    getProduct(pid).then((p) => { if (alive) setProd(p); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const [extras, setExtras] = useStateShopping({ mussa: true, borda: false, azeit: false });
   const [qty, setQty] = useStateShopping(1);
 
@@ -606,14 +648,19 @@ function ScreenProduct({ onContinue, onBack }) {
           letterSpacing: "-0.03em", lineHeight: 1.05,
           margin: "0 0 12px", color: "var(--fg)",
         }}>
-          Margherita
+          {prod ? prod.name : 'Margherita'}
         </h2>
         <p style={{
           fontSize: 14, color: "var(--fg-muted)",
           lineHeight: 1.55, margin: 0, fontWeight: 500,
         }}>
-          Molho de tomate fresco, mussarela de búfala, manjericão do quintal e azeite extra-virgem. Massa fina assada em forno a lenha.
+          {prod ? prod.description : 'Molho de tomate fresco, mussarela de búfala, manjericão do quintal e azeite extra-virgem. Massa fina assada em forno a lenha.'}
         </p>
+        {prod && (
+          <div style={{ marginTop: 8, fontSize: 16, fontWeight: 700, color: "var(--fg)" }}>
+            R$ {(prod.priceCents / 100).toFixed(2)}
+          </div>
+        )}
       </div>
 
       <Divider />
@@ -782,4 +829,3 @@ function ScreenProduct({ onContinue, onBack }) {
   );
 }
 
-export { ScreenHome, ScreenMerchant, ScreenProduct };
