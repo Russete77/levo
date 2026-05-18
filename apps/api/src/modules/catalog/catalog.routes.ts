@@ -82,6 +82,10 @@ export function catalogRouter(opts?: Partial<CatalogRouterOpts>): Router {
     try { await service.setHours(uid(req), req.params.id as string, req.body.hours); res.json({ status: 'ok' }); }
     catch (e) { next(e); }
   });
+  r.post('/establishments/:id/hours-put', auth, validate(SetHoursRequest), async (req, res, next) => {
+    try { await service.setHours(uid(req), req.params.id as string, req.body.hours); res.json({ status: 'ok' }); }
+    catch (e) { next(e); }
+  });
   r.post('/establishments/:id/boost', auth, validate(BoostRequest), async (req, res, next) => {
     try { await service.requestBoost(uid(req), req.params.id as string, req.body.plan); res.status(201).json({ status: 'ok' }); }
     catch (e) { next(e); }
