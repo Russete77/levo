@@ -29,6 +29,17 @@ export function makeCatalogService(deps: CatalogDeps) {
     return est;
   }
 
+  function availabilityPatch(
+    from: string | undefined, to: string | undefined
+  ): { available_from: string | null; available_to: string | null } {
+    const hasFrom = from !== undefined;
+    const hasTo = to !== undefined;
+    if (hasFrom !== hasTo) {
+      throw new AppError('VALIDATION', 400, 'availableFrom and availableTo must be set together');
+    }
+    return { available_from: from ?? null, available_to: to ?? null };
+  }
+
   return {
     async createEstablishment(ownerUserId: string, req: CreateEstablishmentRequest): Promise<EstablishmentRow> {
       const est = await repo.createEstablishment(ownerUserId, {
@@ -83,6 +94,54 @@ export function makeCatalogService(deps: CatalogDeps) {
 
     async listMine(ownerUserId: string): Promise<EstablishmentRow[]> {
       return repo.listEstablishmentsByOwner(ownerUserId);
-    }
+    },
+
+    async addProduct(
+      ownerUserId: string, estId: string, req: CreateProductRequest
+    ): Promise<ProductRow> {
+      await ownedOrThrow(ownerUserId, estId);
+      const av = availabilityPatch(req.availableFrom, req.availableTo);
+      return repo.createProduct(estId, {
+        name: req.name,
+        price_cents: req.priceCents,
+        description: req.description ?? null,
+        category: req.category ?? null,
+        photo_url: req.photoUrl ?? null,
+        available_from: av.available_from,
+        available_to: av.available_to
+      });
+    },
+
+    async updateProduct(
+      ownerUserId: string, estId: string, pid: string, req: UpdateProductRequest
+    ): Promise<void> {
+      await ownedOrThrow(ownerUserId, estId);
+      const product = await repo.getProduct(pid);
+      if (!product || product.establishment_id !== estId) {
+        throw new AppError('PRODUCT_NOT_FOUND', 404, 'Product not found');
+      }
+      const patch: Record<string, unknown> = {};
+      if (req.name !== undefined) patch.name = req.name;
+      if (req.priceCents !== undefined) patch.price_cents = req.priceCents;
+      if (req.description !== undefined) patch.description = req.description;
+      if (req.category !== undefined) patch.category = req.category;
+      if (req.photoUrl !== undefined) patch.photo_url = req.photoUrl;
+      if (req.active !== undefined) patch.active = req.active;
+      if (req.availableFrom !== undefined || req.availableTo !== undefined) {
+        const av = availabilityPatch(req.availableFrom, req.availableTo);
+        patch.available_from = av.available_from;
+        patch.available_to = av.available_to;
+      }
+      await repo.updateProduct(pid, patch);
+    },
+
+    async removeProduct(ownerUserId: string, estId: string, pid: string): Promise<void> {
+      await ownedOrThrow(ownerUserId, estId);
+      const product = await repo.getProduct(pid);
+      if (!product || product.establishment_id !== estId) {
+        throw new AppError('PRODUCT_NOT_FOUND', 404, 'Product not found');
+      }
+      await repo.updateProduct(pid, { active: false });
+    },
   };
 }

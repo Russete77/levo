@@ -116,3 +116,51 @@ describe('catalogService — establishment lifecycle', () => {
     expect(mine.map(e => e.name)).toEqual(['A']);
   });
 });
+
+describe('catalogService — products', () => {
+  let deps: ReturnType<typeof fakeCatalogDeps>;
+  beforeEach(() => { deps = fakeCatalogDeps(); });
+
+  it('adds a product owned through its establishment', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    const p = await svc.addProduct('owner1', est.id, { name: 'Pizza', priceCents: 4500 });
+    expect(p.establishment_id).toBe(est.id);
+    expect(p.active).toBe(true);
+  });
+
+  it('rejects a product add from a non-owner', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.addProduct('intruder', est.id, { name: 'X', priceCents: 1 }))
+      .rejects.toMatchObject({ code: 'NOT_ESTABLISHMENT_OWNER' });
+  });
+
+  it('rejects an availability window with only one bound set', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.addProduct('owner1', est.id, {
+      name: 'Café', priceCents: 800, availableFrom: '06:00'
+    })).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('updates a product and can deactivate it', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    const p = await svc.addProduct('owner1', est.id, { name: 'Pizza', priceCents: 4500 });
+    await svc.updateProduct('owner1', est.id, p.id, { priceCents: 5000 });
+    await svc.removeProduct('owner1', est.id, p.id);
+    const after = await deps.repo.getProduct(p.id);
+    expect(after!.price_cents).toBe(5000);
+    expect(after!.active).toBe(false);
+  });
+
+  it('rejects updating a product that does not belong to the establishment', async () => {
+    const svc = makeCatalogService(deps);
+    const a = await svc.createEstablishment('owner1', { name: 'A' });
+    const b = await svc.createEstablishment('owner1', { name: 'B' });
+    const p = await svc.addProduct('owner1', a.id, { name: 'Pizza', priceCents: 4500 });
+    await expect(svc.updateProduct('owner1', b.id, p.id, { priceCents: 1 }))
+      .rejects.toMatchObject({ code: 'PRODUCT_NOT_FOUND' });
+  });
+});
