@@ -16,7 +16,11 @@ export type AppErrorCode =
   | 'FORBIDDEN_ROLE'
   | 'BOOST_PLAN_INVALID'
   | 'PRODUCT_NOT_FOUND'
-  | 'INVALID_STATE';
+  | 'INVALID_STATE'
+  | 'ORDER_NOT_FOUND'
+  | 'NOT_ORDER_OWNER'
+  | 'FORBIDDEN_TRANSITION'
+  | 'EMPTY_ORDER';
 
 export class AppError extends Error {
   constructor(
