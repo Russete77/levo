@@ -9,7 +9,14 @@ export type AppErrorCode =
   | 'REFRESH_INVALID'
   | 'RATE_LIMITED'
   | 'CAPTCHA_REQUIRED'
-  | 'RESET_TOKEN_INVALID';
+  | 'RESET_TOKEN_INVALID'
+  | 'ESTABLISHMENT_NOT_FOUND'
+  | 'NOT_ESTABLISHMENT_OWNER'
+  | 'ESTABLISHMENT_NOT_READY'
+  | 'FORBIDDEN_ROLE'
+  | 'BOOST_PLAN_INVALID'
+  | 'PRODUCT_NOT_FOUND'
+  | 'INVALID_STATE';
 
 export class AppError extends Error {
   constructor(
