@@ -1,0 +1,118 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { makeCatalogService, type CatalogDeps } from '../../src/modules/catalog/catalog.service.js';
+import type {
+  EstablishmentRow, ProductRow, BoostRow, CatalogRepo
+} from '../../src/modules/catalog/catalog.repository.js';
+
+export function fakeCatalogDeps(nowIso = '2026-05-17T10:00:00Z'): CatalogDeps & {
+  _est: EstablishmentRow[]; _prod: ProductRow[]; _boost: BoostRow[]; _roles: Record<string, string>;
+} {
+  const est: EstablishmentRow[] = [];
+  const prod: ProductRow[] = [];
+  const boost: BoostRow[] = [];
+  const roles: Record<string, string> = {};
+  let n = 0;
+  const repo: CatalogRepo = {
+    createEstablishment: async (owner, f) => {
+      const row: EstablishmentRow = {
+        id: 'e' + ++n, owner_user_id: owner, cnpj: f.cnpj, name: f.name, pix_key: f.pix_key,
+        status: 'draft', commission_bps: 900, description: f.description, category: f.category,
+        photo_urls: f.photo_urls, hours_json: {}, paused_until: null, rejected_reason: null,
+        submitted_at: null, approved_at: null, created_at: nowIso
+      };
+      est.push(row); return row;
+    },
+    getEstablishmentById: async (id) => est.find(e => e.id === id) ?? null,
+    updateEstablishment: async (id, patch) => {
+      const e = est.find(x => x.id === id); if (e) Object.assign(e, patch);
+    },
+    listEstablishmentsByOwner: async (owner) => est.filter(e => e.owner_user_id === owner),
+    listEstablishmentsByStatus: async (s) => est.filter(e => e.status === s),
+    listApprovedEstablishments: async () => est.filter(e => e.status === 'approved'),
+    countActiveProducts: async (eid) => prod.filter(p => p.establishment_id === eid && p.active).length,
+    listActiveProducts: async (eid) => prod.filter(p => p.establishment_id === eid && p.active),
+    createProduct: async (eid, f) => {
+      const row: ProductRow = {
+        id: 'p' + ++n, establishment_id: eid, name: f.name, price_cents: f.price_cents,
+        photo_url: f.photo_url, active: true, description: f.description, category: f.category,
+        available_from: f.available_from, available_to: f.available_to, created_at: nowIso
+      };
+      prod.push(row); return row;
+    },
+    getProduct: async (pid) => prod.find(p => p.id === pid) ?? null,
+    updateProduct: async (pid, patch) => {
+      const p = prod.find(x => x.id === pid); if (p) Object.assign(p, patch);
+    },
+    createBoost: async (eid, plan, s, e) => {
+      boost.push({
+        id: 'b' + ++n, establishment_id: eid, plan: plan as BoostRow['plan'],
+        starts_at: s.toISOString(), expires_at: e.toISOString(), status: 'active', created_at: nowIso
+      });
+    },
+    getActiveBoost: async (eid, now) =>
+      boost.find(b => b.establishment_id === eid && b.status === 'active'
+        && new Date(b.expires_at).getTime() > now.getTime()) ?? null,
+    cancelActiveBoost: async (eid) => {
+      boost.filter(b => b.establishment_id === eid && b.status === 'active')
+        .forEach(b => { b.status = 'cancelled'; });
+    },
+    listActiveBoosts: async (now) =>
+      boost.filter(b => b.status === 'active' && new Date(b.expires_at).getTime() > now.getTime()),
+    setUserRoleIfCustomer: async (uid) => { if (!roles[uid] || roles[uid] === 'customer') roles[uid] = 'merchant'; },
+    getUserRole: async (uid) => roles[uid] ?? 'customer'
+  };
+  return { repo, now: () => new Date(nowIso), _est: est, _prod: prod, _boost: boost, _roles: roles };
+}
+
+describe('catalogService — establishment lifecycle', () => {
+  let deps: ReturnType<typeof fakeCatalogDeps>;
+  beforeEach(() => { deps = fakeCatalogDeps(); });
+
+  it('creates an establishment in draft and promotes the owner to merchant', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Pizzaria do Mar' });
+    expect(est.status).toBe('draft');
+    expect(deps._roles['owner1']).toBe('merchant');
+  });
+
+  it('updateEstablishment enforces ownership', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.updateEstablishment('intruder', est.id, { name: 'Hack' }))
+      .rejects.toMatchObject({ code: 'NOT_ESTABLISHMENT_OWNER' });
+  });
+
+  it('editing a rejected establishment clears the reason and returns it to draft', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await deps.repo.updateEstablishment(est.id, { status: 'rejected', rejected_reason: 'fotos' });
+    await svc.updateEstablishment('owner1', est.id, { description: 'nova' });
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.status).toBe('draft');
+    expect(after!.rejected_reason).toBeNull();
+  });
+
+  it('submit requires >=5 active products, >=3 photos, cnpj and pix', async () => {
+    const svc = makeCatalogService(deps);
+    const est = await svc.createEstablishment('owner1', { name: 'Loja' });
+    await expect(svc.submitEstablishment('owner1', est.id))
+      .rejects.toMatchObject({ code: 'ESTABLISHMENT_NOT_READY' });
+    await svc.updateEstablishment('owner1', est.id, {
+      cnpj: '12.345.678/0001-90', pixKey: 'loja@pix',
+      photoUrls: ['https://x/a.jpg', 'https://x/b.jpg', 'https://x/c.jpg']
+    });
+    for (let i = 0; i < 5; i++) await svc.addProduct('owner1', est.id, { name: 'P' + i, priceCents: 1000 });
+    await svc.submitEstablishment('owner1', est.id);
+    const after = await deps.repo.getEstablishmentById(est.id);
+    expect(after!.status).toBe('pending');
+    expect(after!.submitted_at).not.toBeNull();
+  });
+
+  it('listMine returns only the caller establishments', async () => {
+    const svc = makeCatalogService(deps);
+    await svc.createEstablishment('owner1', { name: 'A' });
+    await svc.createEstablishment('owner2', { name: 'B' });
+    const mine = await svc.listMine('owner1');
+    expect(mine.map(e => e.name)).toEqual(['A']);
+  });
+});
