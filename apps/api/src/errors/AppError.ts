@@ -20,7 +20,12 @@ export type AppErrorCode =
   | 'ORDER_NOT_FOUND'
   | 'NOT_ORDER_OWNER'
   | 'FORBIDDEN_TRANSITION'
-  | 'EMPTY_ORDER';
+  | 'EMPTY_ORDER'
+  | 'PAYMENT_NOT_FOUND'
+  | 'PAYMENT_ALREADY_SETTLED'
+  | 'WALLET_NOT_FOUND'
+  | 'WEBHOOK_SIGNATURE_INVALID'
+  | 'PROVIDER_ERROR';
 
 export class AppError extends Error {
   constructor(
