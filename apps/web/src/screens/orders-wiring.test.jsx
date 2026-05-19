@@ -1,13 +1,11 @@
-import React from 'react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import * as orders from '../lib/orders-api.js';
 import { ScreenCart } from './Checkout.jsx';
 import { ScreenOrderDetail } from './TrackingPlus.jsx';
 
 describe('ScreenCart wiring', () => {
   beforeEach(() => { vi.restoreAllMocks(); });
-  afterEach(() => { cleanup(); });
 
   it('creates an order then advances; sets window.__levoOrderId', async () => {
     vi.spyOn(orders, 'createOrder').mockResolvedValue({ id: 'o1', state: 'PAYMENT_PENDING' });
@@ -31,7 +29,6 @@ describe('ScreenCart wiring', () => {
 
 describe('ScreenOrderDetail wiring', () => {
   beforeEach(() => { vi.restoreAllMocks(); window.__levoOrderId = 'o1'; });
-  afterEach(() => { cleanup(); });
 
   it('loads the order and renders its state', async () => {
     vi.spyOn(orders, 'getOrder').mockResolvedValue({

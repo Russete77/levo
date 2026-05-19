@@ -10,3 +10,10 @@ if (typeof globalThis.localStorage === 'undefined') {
     clear: () => { Object.keys(_store).forEach((k) => delete _store[k]); }
   };
 }
+
+// Seed default cart globals so ScreenCart wiring tests satisfy the Carrinho vazio guard.
+// Tests that need specific values should override these in their own beforeEach.
+if (typeof globalThis.window !== 'undefined') {
+  globalThis.window.__levoEstId = globalThis.window.__levoEstId || 'est-test';
+  globalThis.window.__levoCart = globalThis.window.__levoCart || [{ productId: 'p1', qty: 1 }];
+}

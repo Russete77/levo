@@ -178,6 +178,11 @@ export function ScreenOrderDetail({ onContinue, onBack }) {
             {odOrder && (
               <div style={{ fontSize: 12, color: 'var(--fg-muted)', fontWeight: 500, marginBottom: 6 }}>
                 <span>{odOrder.state}</span>
+                {Array.isArray(odOrder.items) && odOrder.items.map((it, i) => (
+                  <div key={i} data-testid="orderdetail-item">
+                    {(it.name || it.productId || 'item')} × {it.qty ?? it.quantity ?? 1}
+                  </div>
+                ))}
                 {odOrder.deliveryCode && <span> · Código: {odOrder.deliveryCode}</span>}
               </div>
             )}

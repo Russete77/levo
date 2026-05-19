@@ -26,6 +26,7 @@ export function ScreenCart({ onContinue, onBack }) {
   async function handleCheckout() {
     setCartBusy(true); setCartErr('');
     try {
+      if (!cartEstId || cartItems.length === 0) throw new Error('Carrinho vazio');
       const order = await createOrder({ establishmentId: cartEstId, items: cartItems });
       if (typeof window !== 'undefined') window.__levoOrderId = order.id;
       onContinue();
