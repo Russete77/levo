@@ -25,7 +25,8 @@ function fourDigitCode(): string {
 }
 
 export function makeOrdersService(deps: OrdersDeps) {
-  const { repo, now } = deps;
+  const { repo } = deps;
+  const now = () => deps.now();
 
   async function viewOf(o: OrderRow): Promise<OrderView> {
     const items = await repo.listItems(o.id);
@@ -162,6 +163,84 @@ export function makeOrdersService(deps: OrdersDeps) {
     async listMerchantOrders(ownerUserId: string, state?: string): Promise<OrderView[]> {
       const rows = await repo.listOrdersByEstablishmentOwner(ownerUserId, state);
       return Promise.all(rows.map((r) => viewOf(r)));
+    },
+
+    async paymentConfirmed(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'payment_confirmed', 'system', { actorId: null, triggeredBy: 'hook' });
+    },
+    async paymentFailed(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'payment_failed', 'system', { actorId: null, triggeredBy: 'hook' });
+    },
+    async seekCourier(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'seek_courier', 'system', { actorId: null, triggeredBy: 'hook' });
+    },
+    async courierAssigned(orderId: string, courierId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'courier_assigned', 'system',
+        { actorId: courierId, triggeredBy: 'hook', payload: { courierId } });
+    },
+    async courierAtPickup(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'courier_at_pickup', 'courier', { actorId: null, triggeredBy: 'hook' });
+    },
+    async pickedUp(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'picked_up', 'courier', { actorId: null, triggeredBy: 'hook' });
+    },
+    async inDelivery(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'in_delivery', 'courier', { actorId: null, triggeredBy: 'hook' });
+    },
+    async markDelivered(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await applyTransition(o, 'delivered', 'courier', { actorId: null, triggeredBy: 'hook' });
+    },
+
+    async expireOrder(orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      if (!isExpired(o.deadline_at, now())) return;
+      const kind = o.deadline_kind as DeadlineKind | null;
+      if (!kind) return;
+      const action = EXPIRY_ACTION[kind];
+      if (action.event === 'delivery_confirm_timeout') {
+        await repo.appendEvent({
+          order_id: o.id, event_type: 'delivery_confirm_timeout',
+          from_state: o.state, to_state: o.state, actor_type: 'system',
+          actor_id: null, triggered_by: 'expiry', payload_json: null,
+          ip_address: null, user_agent: null
+        });
+        await repo.updateOrder(o.id, { deadline_at: null, deadline_kind: null });
+        return;
+      }
+      await applyTransition(o, action.event, action.actor, { actorId: null, triggeredBy: 'expiry' });
+    },
+
+    async expireDue(): Promise<{ processed: number }> {
+      const due = await repo.listDueOrders(now().toISOString());
+      let processed = 0;
+      for (const row of due) {
+        const fresh = await repo.getOrderById(row.id);
+        if (!fresh || !isExpired(fresh.deadline_at, now())) continue;
+        const kind = fresh.deadline_kind as DeadlineKind | null;
+        if (!kind) continue;
+        const action = EXPIRY_ACTION[kind];
+        if (action.event === 'delivery_confirm_timeout') {
+          await repo.appendEvent({
+            order_id: fresh.id, event_type: 'delivery_confirm_timeout',
+            from_state: fresh.state, to_state: fresh.state, actor_type: 'system',
+            actor_id: null, triggered_by: 'expiry', payload_json: null,
+            ip_address: null, user_agent: null
+          });
+          await repo.updateOrder(fresh.id, { deadline_at: null, deadline_kind: null });
+        } else {
+          await applyTransition(fresh, action.event, action.actor, { actorId: null, triggeredBy: 'expiry' });
+        }
+        processed++;
+      }
+      return { processed };
     },
 
     _internal: { applyTransition, loadOrder, viewOf }

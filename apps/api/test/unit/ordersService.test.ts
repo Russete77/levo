@@ -181,3 +181,67 @@ describe('ordersService — customer/merchant transitions', () => {
     expect(accepted.length).toBe(0);
   });
 });
+
+describe('ordersService — system hooks + expiry', () => {
+  let deps: ReturnType<typeof fakeOrdersDeps>;
+  beforeEach(() => { deps = fakeOrdersDeps(); });
+
+  async function flowTo(svc: ReturnType<typeof makeOrdersService>, stopAfter: string) {
+    const o = await svc.createVerifiedOrder('cust1', { establishmentId: 'est1', items: [{ productId: 'p1', qty: 1 }] });
+    if (stopAfter === 'PAYMENT_PENDING') return o;
+    await svc.paymentConfirmed(o.id);
+    if (stopAfter === 'AWAITING_MERCHANT_ACCEPT') return o;
+    await svc.acceptOrder('merch1', o.id);
+    await svc.setPreparing('merch1', o.id);
+    await svc.seekCourier(o.id);
+    await svc.courierAssigned(o.id, 'cour1');
+    await svc.courierAtPickup(o.id);
+    await svc.pickedUp(o.id);
+    await svc.inDelivery(o.id);
+    await svc.markDelivered(o.id);
+    return o;
+  }
+
+  it('system hooks drive the verified happy path to DELIVERED with audit', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await flowTo(svc, 'DELIVERED');
+    const v = await svc.getOrder({ userId: 'op', role: 'operator' }, o.id);
+    expect(v.state).toBe('DELIVERED');
+    expect(v.deadlineKind).toBe('post_delivery');
+    expect(deps._events.filter((e) => e.event_type === 'courier_assigned')[0].payload_json)
+      .toEqual({ courierId: 'cour1' });
+  });
+
+  it('paymentFailed moves PAYMENT_PENDING -> PAYMENT_FAILED', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await flowTo(svc, 'PAYMENT_PENDING');
+    await svc.paymentFailed(o.id);
+    expect((await svc.getOrder({ userId: 'op', role: 'operator' }, o.id)).state).toBe('PAYMENT_FAILED');
+  });
+
+  it('expireOrder on a due pix_initial deadline fails the payment', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await flowTo(svc, 'PAYMENT_PENDING');
+    deps.now = () => new Date('2026-05-18T10:20:00Z');
+    await svc.expireOrder(o.id);
+    expect((await svc.getOrder({ userId: 'op', role: 'operator' }, o.id)).state).toBe('PAYMENT_FAILED');
+  });
+
+  it('expireOrder is a no-op when the deadline is not yet due', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await flowTo(svc, 'PAYMENT_PENDING');
+    await svc.expireOrder(o.id);
+    expect((await svc.getOrder({ userId: 'op', role: 'operator' }, o.id)).state).toBe('PAYMENT_PENDING');
+  });
+
+  it('expireDue processes every order whose deadline has passed', async () => {
+    const svc = makeOrdersService(deps);
+    const a = await flowTo(svc, 'PAYMENT_PENDING');
+    const b = await flowTo(svc, 'AWAITING_MERCHANT_ACCEPT');
+    deps.now = () => new Date('2026-05-18T10:30:00Z');
+    const res = await svc.expireDue();
+    expect(res.processed).toBe(2);
+    expect((await svc.getOrder({ userId: 'op', role: 'operator' }, a.id)).state).toBe('PAYMENT_FAILED');
+    expect((await svc.getOrder({ userId: 'op', role: 'operator' }, b.id)).state).toBe('MERCHANT_TIMEOUT');
+  });
+});
