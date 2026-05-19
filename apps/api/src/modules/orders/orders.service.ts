@@ -68,6 +68,14 @@ export function makeOrdersService(deps: OrdersDeps) {
     return o;
   }
 
+  async function ownEstablishmentOrThrow(ownerUserId: string, order: OrderRow): Promise<void> {
+    if (!order.establishment_id) throw new AppError('NOT_ORDER_OWNER', 403, 'Not the order establishment owner');
+    const est = await repo.getApprovedEstablishment(order.establishment_id);
+    if (!est || est.owner_user_id !== ownerUserId) {
+      throw new AppError('NOT_ORDER_OWNER', 403, 'Not the order establishment owner');
+    }
+  }
+
   return {
     async createVerifiedOrder(customerId: string, req: CreateOrderRequest): Promise<OrderView> {
       const est = await repo.getApprovedEstablishment(req.establishmentId);
@@ -118,6 +126,41 @@ export function makeOrdersService(deps: OrdersDeps) {
 
     async listMine(customerId: string): Promise<OrderView[]> {
       const rows = await repo.listOrdersByCustomer(customerId);
+      return Promise.all(rows.map((r) => viewOf(r)));
+    },
+
+    async cancelOrder(
+      customerId: string, orderId: string, reason: string,
+      ctx: { ip: string | null; userAgent: string | null }
+    ): Promise<void> {
+      const o = await loadOrder(orderId);
+      if (o.customer_id !== customerId) throw new AppError('NOT_ORDER_OWNER', 403, 'Not the order owner');
+      await applyTransition(o, 'cancel', 'customer',
+        { actorId: customerId, triggeredBy: 'api', ip: ctx.ip, userAgent: ctx.userAgent },
+        { canceled_reason: reason });
+    },
+
+    async acceptOrder(ownerUserId: string, orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await ownEstablishmentOrThrow(ownerUserId, o);
+      await applyTransition(o, 'merchant_accept', 'merchant', { actorId: ownerUserId, triggeredBy: 'api' });
+    },
+
+    async rejectOrder(ownerUserId: string, orderId: string, reason: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await ownEstablishmentOrThrow(ownerUserId, o);
+      await applyTransition(o, 'merchant_reject', 'merchant',
+        { actorId: ownerUserId, triggeredBy: 'api' }, { canceled_reason: reason });
+    },
+
+    async setPreparing(ownerUserId: string, orderId: string): Promise<void> {
+      const o = await loadOrder(orderId);
+      await ownEstablishmentOrThrow(ownerUserId, o);
+      await applyTransition(o, 'preparing', 'merchant', { actorId: ownerUserId, triggeredBy: 'api' });
+    },
+
+    async listMerchantOrders(ownerUserId: string, state?: string): Promise<OrderView[]> {
+      const rows = await repo.listOrdersByEstablishmentOwner(ownerUserId, state);
       return Promise.all(rows.map((r) => viewOf(r)));
     },
 

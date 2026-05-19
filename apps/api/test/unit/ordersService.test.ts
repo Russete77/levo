@@ -119,3 +119,65 @@ describe('ordersService — create + read', () => {
     expect(mine[0].customerId).toBe('cust1');
   });
 });
+
+describe('ordersService — customer/merchant transitions', () => {
+  let deps: ReturnType<typeof fakeOrdersDeps>;
+  beforeEach(() => { deps = fakeOrdersDeps(); });
+
+  async function pendingOrder(svc: ReturnType<typeof makeOrdersService>) {
+    return svc.createVerifiedOrder('cust1', { establishmentId: 'est1', items: [{ productId: 'p1', qty: 1 }] });
+  }
+
+  it('customer cancels from PAYMENT_PENDING with a reason', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await pendingOrder(svc);
+    await svc.cancelOrder('cust1', o.id, 'mudei de ideia', { ip: null, userAgent: null });
+    const after = await svc.getOrder({ userId: 'cust1', role: 'customer' }, o.id);
+    expect(after.state).toBe('CANCELED_BY_CUSTOMER');
+    expect(after.canceledReason).toBe('mudei de ideia');
+  });
+
+  it('cancel rejects a non-owner and a non-cancelable state', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await pendingOrder(svc);
+    await expect(svc.cancelOrder('intruder', o.id, 'x', { ip: null, userAgent: null }))
+      .rejects.toMatchObject({ code: 'NOT_ORDER_OWNER' });
+    await svc.paymentConfirmed(o.id);                 // -> AWAITING_MERCHANT_ACCEPT
+    await svc.acceptOrder('merch1', o.id);            // -> MERCHANT_ACCEPTED
+    await svc.setPreparing('merch1', o.id);           // -> PREPARING
+    await expect(svc.cancelOrder('cust1', o.id, 'tarde demais', { ip: null, userAgent: null }))
+      .rejects.toMatchObject({ code: 'INVALID_STATE' });
+  });
+
+  it('merchant accept/reject/preparing enforce establishment ownership', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await pendingOrder(svc);
+    await svc.paymentConfirmed(o.id);
+    await expect(svc.acceptOrder('intruder', o.id)).rejects.toMatchObject({ code: 'NOT_ORDER_OWNER' });
+    await svc.acceptOrder('merch1', o.id);
+    expect((await svc.getOrder({ userId: 'merch1', role: 'merchant' }, o.id)).state).toBe('MERCHANT_ACCEPTED');
+    await svc.setPreparing('merch1', o.id);
+    expect((await svc.getOrder({ userId: 'merch1', role: 'merchant' }, o.id)).state).toBe('PREPARING');
+  });
+
+  it('merchant reject records the reason and audits the transition', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await pendingOrder(svc);
+    await svc.paymentConfirmed(o.id);
+    await svc.rejectOrder('merch1', o.id, 'sem ingredientes');
+    const after = await svc.getOrder({ userId: 'merch1', role: 'merchant' }, o.id);
+    expect(after.state).toBe('MERCHANT_REJECTED');
+    expect(after.canceledReason).toBe('sem ingredientes');
+    expect(deps._events.some((e) => e.event_type === 'merchant_reject')).toBe(true);
+  });
+
+  it('listMerchantOrders returns the owner orders filtered by state', async () => {
+    const svc = makeOrdersService(deps);
+    const o = await pendingOrder(svc);
+    await svc.paymentConfirmed(o.id);
+    const all = await svc.listMerchantOrders('merch1');
+    expect(all.length).toBe(1);
+    const accepted = await svc.listMerchantOrders('merch1', 'MERCHANT_ACCEPTED');
+    expect(accepted.length).toBe(0);
+  });
+});
