@@ -2,6 +2,8 @@ import React from 'react';
 import { useState as useStatePartner } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack, PhotoSlot } from '../components/UI.jsx';
+import { useState as usePoState, useEffect as usePoEffect } from 'react';
+import { listMerchantOrders, getOrder, acceptOrder, rejectOrder, setPreparing } from '../lib/orders-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Parceiro (Estabelecimento) + Pousada B2B
@@ -13,13 +15,33 @@ import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack, Photo
 // PARTNER ORDERS — live queue
 // ============================================================
 
-function ScreenPartnerOrders({ onContinue, onBack }) {
+export function ScreenPartnerOrders({ onContinue, onBack }) {
   const [tab, setTab] = useStatePartner("new");
+  const [poList, setPoList] = usePoState(null);
+  usePoEffect(() => {
+    let alive = true;
+    listMerchantOrders()
+      .then((l) => { if (alive) setPoList(Array.isArray(l) ? l : []); })
+      .catch(() => { if (alive) setPoList([]); });
+    return () => { alive = false; };
+  }, []);
 
-  const newOrders = [
+  const staticNewOrders = [
     { id: "A3X9K2", customer: "Mariana R.", items: "2 itens", total: "R$ 86,00", time: "agora", icon: "pizza", urgent: true },
     { id: "A3W7L1", customer: "Pedro M.",   items: "1 item",  total: "R$ 38,00", time: "1 min",  icon: "pizza" },
   ];
+  const newOrders = poList && poList.length > 0
+    ? poList.map((o) => ({
+        id: o.id,
+        customer: o.customerName || '—',
+        items: Array.isArray(o.items) ? `${o.items.length} itens` : '—',
+        total: o.totalCents != null ? `R$ ${(o.totalCents / 100).toFixed(2).replace('.', ',')}` : '—',
+        time: o.state || '—',
+        icon: 'pizza',
+        urgent: o.state === 'AWAITING_MERCHANT_ACCEPT',
+        _apiOrder: o,
+      }))
+    : staticNewOrders;
   const preparing = [
     { id: "A3V2M8", customer: "Camila S.",  items: "3 itens", total: "R$ 124,00", time: "8 min", icon: "pizza", progress: 60 },
     { id: "A3T9N4", customer: "Lucas O.",   items: "2 itens", total: "R$ 67,00",  time: "12 min", icon: "pizza", progress: 30 },
@@ -136,10 +158,11 @@ function ScreenPartnerOrders({ onContinue, onBack }) {
               display: "flex", alignItems: "center", gap: 6,
             }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: "var(--primary)", animation: "lvo-pulse 1.5s infinite" }} />
-              Aguardando aceitação · 2
+              Aguardando aceitação · {newOrders.length}
             </div>
           </div>
 
+          {poList !== null && <div data-testid="partnerorders-loaded" style={{ display: "none" }} />}
           <div style={{ padding: "0 22px 12px", display: "flex", flexDirection: "column", gap: 10 }}>
             {newOrders.map((o, i) => (
               <Card key={o.id} style={{
@@ -171,8 +194,8 @@ function ScreenPartnerOrders({ onContinue, onBack }) {
                 </Stack>
 
                 <Stack direction="row" gap={8}>
-                  <Button variant="outline" size="sm" style={{ flex: 1 }} onClick={i === 0 ? onContinue : undefined}>Ver detalhes</Button>
-                  <Button variant="primary" size="sm" leftIcon="check" style={{ flex: 1.2 }} onClick={i === 0 ? onContinue : undefined}>Aceitar</Button>
+                  <Button variant="outline" size="sm" style={{ flex: 1 }} onClick={() => { if (o._apiOrder) { window.__levoOrderId = o._apiOrder.id; } onContinue(); }}>Ver detalhes</Button>
+                  <Button variant="primary" size="sm" leftIcon="check" style={{ flex: 1.2 }} onClick={() => { if (o._apiOrder) { window.__levoOrderId = o._apiOrder.id; } onContinue(); }}>Aceitar</Button>
                 </Stack>
               </Card>
             ))}
@@ -223,10 +246,28 @@ function ScreenPartnerOrders({ onContinue, onBack }) {
 // PARTNER NEW ORDER — order detail
 // ============================================================
 
-function ScreenPartnerOrder({ onContinue, onBack }) {
+export function ScreenPartnerOrder({ onContinue, onBack }) {
+  const [poOrder, setPoOrder] = usePoState(null);
+  const [poMsg, setPoMsg] = usePoState('');
+  usePoEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    if (!id) return;
+    getOrder(id).then((o) => { if (alive) setPoOrder(o); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  async function poAct(fn) {
+    setPoMsg('');
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    if (!id) { setPoMsg('Pedido não encontrado'); return; }
+    try { await fn(id); onContinue(); }
+    catch (e) { setPoMsg(e && e.message ? e.message : 'Falha de conexão'); }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
-      <ScreenHeader onBack={onBack} title="Pedido #A3X9K2" subtitle="Mariana R. · há 12 segundos" />
+      <ScreenHeader onBack={onBack} title={poOrder ? `Pedido #${poOrder.id}` : "Pedido #A3X9K2"} subtitle="Mariana R. · há 12 segundos" />
 
       {/* Timer hero */}
       <div style={{ padding: "12px 22px 0" }}>
@@ -378,13 +419,17 @@ function ScreenPartnerOrder({ onContinue, onBack }) {
       </div>
 
       {/* CTAs */}
-      <div style={{ padding: "22px 22px 26px", display: "flex", gap: 10 }}>
-        <Button variant="outline" size="lg" onClick={onBack} style={{ flex: 1 }}>
-          Recusar
-        </Button>
-        <Button variant="primary" size="lg" leftIcon="check" onClick={onContinue} style={{ flex: 1.8 }}>
-          Aceitar · 25 min
-        </Button>
+      <div style={{ padding: "22px 22px 26px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {poMsg ? <p data-testid="partnerorder-msg" style={{ color: 'var(--danger)', fontSize: 12, margin: 0 }}>{poMsg}</p> : null}
+        <div style={{ display: "flex", gap: 10 }}>
+          {/* reject + preparing share the "Recusar" outline slot; no separate preparing button in this screen's original layout */}
+          <Button variant="outline" size="lg" data-testid="partnerorder-reject" onClick={() => poAct((id) => rejectOrder(id, 'Recusado pelo estabelecimento'))} style={{ flex: 1 }}>
+            Recusar
+          </Button>
+          <Button variant="primary" size="lg" leftIcon="check" data-testid="partnerorder-accept" onClick={() => poAct((id) => acceptOrder(id))} style={{ flex: 1.8 }}>
+            Aceitar · 25 min
+          </Button>
+        </div>
       </div>
     </PhoneFrame>
   );
@@ -762,4 +807,4 @@ function ScreenB2B({ onContinue, onBack }) {
   );
 }
 
-export { ScreenPartnerOrders, ScreenPartnerOrder, ScreenPartnerDashboard, ScreenB2B };
+export { ScreenPartnerDashboard, ScreenB2B };
