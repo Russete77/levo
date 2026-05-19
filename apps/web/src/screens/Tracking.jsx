@@ -2,6 +2,8 @@ import React from 'react';
 import { useState as useStateTracking } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack } from '../components/UI.jsx';
+import { useState as useTrkState, useEffect as useTrkEffect } from 'react';
+import { getOrder } from '../lib/orders-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Tracking
@@ -13,7 +15,16 @@ import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack } from
 // MAP — Capitão a caminho
 // ============================================================
 
-function ScreenMap({ onContinue, onBack }) {
+export function ScreenMap({ onContinue, onBack }) {
+  const [trkOrder, setTrkOrder] = useTrkState(null);
+  useTrkEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    if (!id) return;
+    getOrder(id).then((o) => { if (alive) setTrkOrder(o); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       {/* Map area */}
@@ -189,6 +200,11 @@ function ScreenMap({ onContinue, onBack }) {
             </Stack>
           </Card>
 
+          {trkOrder && (
+            <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', fontWeight: 500, marginBottom: 10 }}>
+              Status: {trkOrder.state}
+            </div>
+          )}
           <Button variant="outline" size="lg" block leftIcon="info" onClick={onContinue}>
             Detalhes do pedido
           </Button>
@@ -202,8 +218,16 @@ function ScreenMap({ onContinue, onBack }) {
 // DELIVERED — rating
 // ============================================================
 
-function ScreenDelivered({ onContinue, onBack }) {
+export function ScreenDelivered({ onContinue, onBack }) {
   const [rating, setRating] = useStateTracking(5);
+  const [trkOrder, setTrkOrder] = useTrkState(null);
+  useTrkEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    if (!id) return;
+    getOrder(id).then((o) => { if (alive) setTrkOrder(o); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
@@ -334,6 +358,11 @@ function ScreenDelivered({ onContinue, onBack }) {
       </div>
 
       <div style={{ padding: "22px 22px 24px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {trkOrder && (
+          <div style={{ fontSize: 11.5, color: 'var(--fg-muted)', fontWeight: 500, marginBottom: 2 }}>
+            Status: {trkOrder.state}
+          </div>
+        )}
         <Button variant="primary" size="lg" block onClick={onContinue}>
           Enviar avaliação
         </Button>
@@ -345,4 +374,4 @@ function ScreenDelivered({ onContinue, onBack }) {
   );
 }
 
-export { ScreenMap, ScreenDelivered };
+// named exports are declared inline above

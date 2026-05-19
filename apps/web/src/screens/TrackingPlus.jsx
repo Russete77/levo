@@ -2,6 +2,8 @@ import React from 'react';
 import { useState as useStateTrackPlus } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack, PhotoSlot } from '../components/UI.jsx';
+import { useState as useTpState, useEffect as useTpEffect } from 'react';
+import { getOrder, cancelOrder } from '../lib/orders-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Tracking extras
@@ -10,7 +12,21 @@ import { Button, IconButton, Badge, Card, PhoneFrame, ScreenHeader, Stack, Photo
 
 
 // ORDER DETAIL — pedido em andamento expandido
-function ScreenOrderDetail({ onContinue, onBack }) {
+export function ScreenOrderDetail({ onContinue, onBack }) {
+  const [odOrder, setOdOrder] = useTpState(null);
+  const [odErr, setOdErr] = useTpState('');
+  const [odTick, setOdTick] = useTpState(false);
+  useTpEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    setOdTick(true);
+    if (!id) return;
+    getOrder(id)
+      .then((o) => { if (alive) setOdOrder(o); })
+      .catch((e) => { if (alive) setOdErr(e && e.message ? e.message : 'Falha de conexão'); });
+    return () => { alive = false; };
+  }, []);
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <ScreenHeader onBack={onBack} title="Pedido #LV-A3X9K2" subtitle="Pizzaria do Mar · 09:41" right={<IconButton icon="more" />} />
@@ -157,6 +173,17 @@ function ScreenOrderDetail({ onContinue, onBack }) {
 
       {/* Actions */}
       <div style={{ padding: "20px 22px 26px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {odTick && (
+          <div data-testid="orderdetail-loaded">
+            {odOrder && (
+              <div style={{ fontSize: 12, color: 'var(--fg-muted)', fontWeight: 500, marginBottom: 6 }}>
+                <span>{odOrder.state}</span>
+                {odOrder.deliveryCode && <span> · Código: {odOrder.deliveryCode}</span>}
+              </div>
+            )}
+            {odErr ? <p data-testid="orderdetail-error" style={{ color: 'var(--danger)', fontSize: 12, margin: '0 0 6px' }}>{odErr}</p> : null}
+          </div>
+        )}
         <Button variant="outline" size="lg" block leftIcon="copy">Copiar código LV-A3X9K2</Button>
         <Button variant="ghost" block onClick={onContinue} style={{ color: "var(--danger)" }}>
           Cancelar pedido
@@ -167,7 +194,20 @@ function ScreenOrderDetail({ onContinue, onBack }) {
 }
 
 // CANCEL ORDER — confirm dialog as fullscreen
-function ScreenCancelOrder({ onContinue, onBack }) {
+export function ScreenCancelOrder({ onContinue, onBack }) {
+  const [coBusy, setCoBusy] = useTpState(false);
+  const [coMsg, setCoMsg] = useTpState('');
+  async function handleCancel() {
+    setCoBusy(true); setCoMsg('');
+    try {
+      const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+      if (!id) throw new Error('Pedido não encontrado');
+      await cancelOrder(id, 'Cancelado pelo cliente');
+      onContinue();
+    } catch (e) { setCoMsg(e && e.message ? e.message : 'Falha de conexão'); }
+    finally { setCoBusy(false); }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <ScreenHeader onBack={onBack} title="Cancelar pedido" />
@@ -253,16 +293,19 @@ function ScreenCancelOrder({ onContinue, onBack }) {
         </Stack>
       </div>
 
-      <div style={{ padding: "26px 22px 26px", display: "flex", gap: 10 }}>
-        <Button variant="outline" size="lg" style={{ flex: 1 }} onClick={onBack}>
-          Manter pedido
-        </Button>
-        <Button variant="primary" size="lg" leftIcon="x" style={{
-          flex: 1.4,
-          background: "var(--danger)", color: "white",
-        }} onClick={onContinue}>
-          Cancelar mesmo assim
-        </Button>
+      <div style={{ padding: "26px 22px 26px", display: "flex", flexDirection: "column", gap: 10 }}>
+        {coMsg ? <p data-testid="cancelorder-msg" style={{ color: 'var(--danger)', fontSize: 12, margin: 0 }}>{coMsg}</p> : null}
+        <div style={{ display: "flex", gap: 10 }}>
+          <Button variant="outline" size="lg" style={{ flex: 1 }} onClick={onBack}>
+            Manter pedido
+          </Button>
+          <Button variant="primary" size="lg" leftIcon="x" data-testid="cancelorder-confirm" disabled={coBusy} style={{
+            flex: 1.4,
+            background: "var(--danger)", color: "white",
+          }} onClick={handleCancel}>
+            Cancelar mesmo assim
+          </Button>
+        </div>
       </div>
     </PhoneFrame>
   );
@@ -413,4 +456,4 @@ function ScreenFreeformOverflow({ onContinue, onBack }) {
   );
 }
 
-export { ScreenOrderDetail, ScreenCancelOrder, ScreenFreeformOverflow };
+export { ScreenFreeformOverflow };

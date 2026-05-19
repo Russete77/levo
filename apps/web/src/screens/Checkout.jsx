@@ -2,6 +2,8 @@ import React from 'react';
 import { useState as useStateCheckout } from 'react';
 import { Icon } from '../components/Icon.jsx';
 import { Button, IconButton, Badge, Card, Input, PhoneFrame, ScreenHeader, Stack, PhotoSlot } from '../components/UI.jsx';
+import { useState as useOrdState, useEffect as useOrdEffect } from 'react';
+import { createOrder, getOrder } from '../lib/orders-api.js';
 
 // ============================================================
 // LEVÔ · Screens · Checkout flow
@@ -13,7 +15,27 @@ import { Button, IconButton, Badge, Card, Input, PhoneFrame, ScreenHeader, Stack
 // CART
 // ============================================================
 
-function ScreenCart({ onContinue, onBack }) {
+export function ScreenCart({ onContinue, onBack }) {
+  const [cartEstId, setCartEstId] = useOrdState(
+    (typeof window !== 'undefined' && window.__levoEstId) || null);
+  const [cartItems, setCartItems] = useOrdState(
+    (typeof window !== 'undefined' && window.__levoCart) || []);
+  const [cartBusy, setCartBusy] = useOrdState(false);
+  const [cartErr, setCartErr] = useOrdState('');
+
+  async function handleCheckout() {
+    setCartBusy(true); setCartErr('');
+    try {
+      const order = await createOrder({ establishmentId: cartEstId, items: cartItems });
+      if (typeof window !== 'undefined') window.__levoOrderId = order.id;
+      onContinue();
+    } catch (e) {
+      setCartErr(e && e.message ? e.message : 'Falha de conexão');
+    } finally {
+      setCartBusy(false);
+    }
+  }
+
   return (
     <PhoneFrame statusBarTone="dark" scrollable>
       <ScreenHeader
@@ -217,13 +239,14 @@ function ScreenCart({ onContinue, onBack }) {
 
       {/* CTA */}
       <div style={{ padding: "16px 22px 24px" }}>
-        <Button variant="primary" size="lg" block onClick={onContinue} leftIcon="shield-check" style={{ justifyContent: "space-between" }}>
+        <Button variant="primary" size="lg" block onClick={handleCheckout} disabled={cartBusy} leftIcon="shield-check" data-testid="cart-checkout" style={{ justifyContent: "space-between" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <Icon name="shield-check" size={18} />
             Ir pra pagamento
           </span>
           <span style={{ fontWeight: 800 }}>R$ 97,00</span>
         </Button>
+        {cartErr ? <p data-testid="cart-error" style={{ color: 'var(--danger)', fontSize: 13, margin: '8px 0 0' }}>{cartErr}</p> : null}
       </div>
     </PhoneFrame>
   );
@@ -233,9 +256,19 @@ function ScreenCart({ onContinue, onBack }) {
 // CHECKOUT — payment
 // ============================================================
 
-function ScreenCheckout({ onContinue, onBack }) {
+export function ScreenCheckout({ onContinue, onBack }) {
   const [pay, setPay] = useStateCheckout("pix");
   const [tip, setTip] = useStateCheckout("5");
+  const [coOrder, setCoOrder] = useOrdState(null);
+  const [coTick, setCoTick] = useOrdState(false);
+  useOrdEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    setCoTick(true);
+    if (!id) return;
+    getOrder(id).then((o) => { if (alive) setCoOrder(o); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const methods = [
     { id: "pix",   name: "PIX",            desc: "Confirmação instantânea · 0% taxa", icon: "logo-pix", tone: { bg: "var(--success-soft)", fg: "var(--success-soft-fg)" }, badge: "Recomendado" },
@@ -259,6 +292,16 @@ function ScreenCheckout({ onContinue, onBack }) {
           <span style={{ flex: 1, height: 3, borderRadius: 99, background: "var(--success)" }} />
           <span style={{ flex: 1, height: 3, borderRadius: 99, background: "var(--primary)" }} />
         </Stack>
+        {coTick && (
+          <div data-testid="checkout-loaded" style={{ marginTop: 6 }}>
+            {coOrder && (
+              <span style={{ fontSize: 11.5, color: 'var(--fg-muted)', fontWeight: 500 }}>
+                {coOrder.state === 'PAYMENT_PENDING' ? 'Aguardando pagamento' : coOrder.state}
+                {coOrder.totalCents ? ` · R$ ${(coOrder.totalCents / 100).toFixed(2)}` : ''}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Section 1 — address */}
@@ -492,7 +535,18 @@ function ScreenCheckout({ onContinue, onBack }) {
 // SUCCESS — order confirmed
 // ============================================================
 
-function ScreenSuccess({ onContinue, onBack }) {
+export function ScreenSuccess({ onContinue, onBack }) {
+  const [sucOrder, setSucOrder] = useOrdState(null);
+  const [sucTick, setSucTick] = useOrdState(false);
+  useOrdEffect(() => {
+    let alive = true;
+    const id = (typeof window !== 'undefined' && window.__levoOrderId) || null;
+    setSucTick(true);
+    if (!id) return;
+    getOrder(id).then((o) => { if (alive) setSucOrder(o); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   return (
     <PhoneFrame statusBarTone="light" scrollable>
       {/* Hero */}
@@ -648,6 +702,15 @@ function ScreenSuccess({ onContinue, onBack }) {
 
       {/* Order summary */}
       <div style={{ padding: "22px 22px 0" }}>
+        {sucTick && (
+          <div data-testid="success-loaded" style={{ marginBottom: 8 }}>
+            {sucOrder && sucOrder.deliveryCode && (
+              <span style={{ fontSize: 12, color: 'var(--fg-muted)', fontWeight: 500 }}>
+                Código de entrega: {sucOrder.deliveryCode}
+              </span>
+            )}
+          </div>
+        )}
         <Card style={{
           padding: "14px 18px",
           background: "var(--surface-2)",
@@ -714,4 +777,4 @@ function ScreenSuccess({ onContinue, onBack }) {
   );
 }
 
-export { ScreenCart, ScreenCheckout, ScreenSuccess };
+// named exports are declared inline above
