@@ -3,6 +3,7 @@ import { errorMiddleware } from './middleware/error.js';
 import { requestId } from './middleware/requestId.js';
 import { authRouter } from '../modules/auth/auth.routes.js';
 import { catalogRouter } from '../modules/catalog/catalog.routes.js';
+import { ordersRouter } from '../modules/orders/orders.routes.js';
 import { env } from '../config/env.js';
 
 const cors: RequestHandler = (req, res, next) => {
@@ -22,6 +23,7 @@ export function createApp(): Express {
   app.get('/health', (_req, res) => { res.status(200).json({ status: 'ok' }); });
   app.use('/auth', authRouter());
   app.use('/catalog-api', catalogRouter());
+  app.use('/orders-api', ordersRouter());
   app.use(errorMiddleware);
   return app;
 }
